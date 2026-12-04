@@ -59,6 +59,45 @@ function ticketStub(record) {
   return stub;
 }
 
+/** A QR-style scan code derived from the booking reference. */
+function scanCode(record) {
+  const wrap = el('div', null, 'ticket-scan');
+  const grid = el('div', null, 'scan-grid');
+  grid.setAttribute('aria-hidden', 'true');
+  const size = 21;
+  const seed = [...record.id].reduce((total, char) => total + char.charCodeAt(0), 0);
+
+  function finder(r, c) {
+    const corners = [[0, 0], [0, size - 7], [size - 7, 0]];
+    for (const [fr, fc] of corners) {
+      if (r >= fr && r < fr + 7 && c >= fc && c < fc + 7) {
+        const rr = r - fr;
+        const cc = c - fc;
+        if (rr === 0 || rr === 6 || cc === 0 || cc === 6) return true;
+        if (rr >= 2 && rr <= 4 && cc >= 2 && cc <= 4) return true;
+        return false;
+      }
+    }
+    return null;
+  }
+
+  for (let r = 0; r < size; r += 1) {
+    for (let c = 0; c < size; c += 1) {
+      const cell = el('span', null, 'scan-cell');
+      const f = finder(r, c);
+      const on = f === null
+        ? ((seed * (r * 31 + c * 17 + 1) + r * c * 13) % 97) < 46
+        : f;
+      if (on) cell.classList.add('is-on');
+      grid.append(cell);
+    }
+  }
+
+  wrap.append(grid, el('span', record.id, 'scan-code'));
+  wrap.append(el('p', 'Scan at the door', 'scan-label'));
+  return wrap;
+}
+
 export function downloadTicket(record) {
   const facts = bookingFacts(record);
   const lines = [
@@ -129,7 +168,9 @@ export function ticketCard(record, { onCancel, actions = true } = {}) {
   body.append(head, factsGrid);
 
   const aside = el('div', null, 'ticket-aside');
+  aside.append(el('p', 'ADMIT ONE', 'ticket-admit'));
   aside.append(ticketStub(record));
+  aside.append(scanCode(record));
   if (record.checkedIn) aside.append(el('p', 'Checked in at the door', 'ticket-checked'));
 
   card.append(body, aside);

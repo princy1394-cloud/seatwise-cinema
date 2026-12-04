@@ -3208,3 +3208,51 @@ html[data-theme='dark'] .ticket-card {
   color: var(--ink-deep);
 }
 .catalogue-head { margin-bottom: 18px; }
+
+/* ticket scan code */
+.ticket-admit {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--accent-deep);
+  margin: 0 0 6px;
+}
+.ticket-scan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.scan-grid {
+  display: grid;
+  grid-template-columns: repeat(21, 1fr);
+  gap: 1px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: 96px;
+  height: 96px;
+}
+.scan-cell {
+  background: #ffffff;
+  aspect-ratio: 1 / 1;
+}
+.scan-cell.is-on { background: #111318; }
+.scan-code {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  word-break: break-all;
+  text-align: center;
+  max-width: 120px;
+}
+.scan-label {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin: 0;
+}
