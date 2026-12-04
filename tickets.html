@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142522">
-  <meta name="description" content="View, download or cancel your Campus Movie Night reservations saved in this browser.">
+  <meta name="description" content="Your SeatWise Campus reservations: booking references, seats, totals and cancellations.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>My tickets · SeatWise Campus</title>
@@ -29,21 +29,33 @@
     </button>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
       <a class="nav-item" href="booking.html">Book seats</a>
-      <a class="nav-item" href="tickets.html" aria-current="page">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
       <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
     </nav>
-    <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
   </header>
 
   <main class="page-width" id="main">
     <div class="page-head">
       <div>
-        <p class="page-kicker">Saved in this browser</p>
+        <p class="page-kicker">Reservations saved in this browser</p>
         <h1>My tickets.</h1>
-        <p>Every reservation made on this device. Download a copy for the door, or cancel to release the seats.</p>
+        <p>Every reservation made on this device. Download a copy for the door, or cancel to release the seats back to the hall.</p>
+        <p class="page-note" data-ticket-owner>Not signed in — showing every booking saved in this browser.</p>
       </div>
-      <a class="primary-link" href="booking.html">Book more seats <span aria-hidden="true">↗</span></a>
+      <a class="primary-link" href="movies.html">Book another screening <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div class="filter-row" id="ticket-filters" role="group" aria-label="Filter tickets" hidden>
+      <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-chip" type="button" data-filter="confirmed" aria-pressed="false">Confirmed</button>
+      <button class="filter-chip" type="button" data-filter="cancelled" aria-pressed="false">Cancelled</button>
     </div>
 
     <section id="tickets-summary" class="tickets-summary" aria-label="Ticket summary" hidden>
@@ -59,37 +71,55 @@
     <section id="tickets-empty" class="ticket-empty" hidden>
       <div class="array-symbol" aria-hidden="true">[]</div>
       <h2>No tickets yet.</h2>
-      <p>Your reservations will appear here as soon as you pick a seat. Every ticket is a record in an array, saved to this browser.</p>
-      <a class="primary-link" href="booking.html">Choose your seats <span aria-hidden="true">↘</span></a>
+      <p>Your reservations appear here as soon as you claim a seat. Every ticket is a record in an array, saved to this browser.</p>
+      <a class="primary-link" href="movies.html">Choose a screening <span aria-hidden="true">↘</span></a>
     </section>
 
     <section class="tickets-info" aria-labelledby="tickets-info-title">
       <h2 id="tickets-info-title">Before you come.</h2>
       <div class="tickets-info-grid">
         <div>
-          <h3>Doors at 6:00 PM</h3>
-          <p>Bring your booking reference and arrive early. The film starts at 6:30 PM in Auditorium 900.</p>
+          <h3>Doors open early</h3>
+          <p>Arrive thirty minutes before the film. Show your booking reference at the entrance.</p>
         </div>
         <div>
           <h3>Pay at the door</h3>
-          <p>Tickets are GH₵ 25 per seat with no booking fee. Have the total ready when you arrive.</p>
+          <p>Tickets are GH₵ 25 per seat with no booking fee. Nothing has been charged online.</p>
         </div>
         <div>
-          <h3>Stored on this device</h3>
-          <p>This is a classroom demo: reservations live in this browser only and are never sent anywhere.</p>
+          <h3>Cancelling</h3>
+          <p>Cancelling releases your seats immediately. Checked-in tickets cannot be cancelled.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="page-width site-footer">
-    <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="booking.html">Book seats</a>
-      <a href="tickets.html">My tickets</a>
-      <a href="arrays.html">How it works</a>
-    </nav>
-    <span>Class project · arrays in action</span>
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

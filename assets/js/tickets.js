@@ -1,42 +1,84 @@
 /**
- * Ticket dialog and downloadable ticket.
+ * Digital ticket: card, printable copy and the confirmation dialog.
  * Records come from validated storage, and all text is rendered with
  * textContent so a guest name can never become markup.
  */
 
-import { EVENT, PRICE, seatLabel } from './data.js';
+import {
+  durationLabel,
+  formatDate,
+  money,
+  seatLabel,
+  statusOf,
+  timeLabel,
+  venueById
+} from './data.js';
+import { getMovie, getScreening } from './db.js';
+import { el } from './ui.js';
+import { statusPill } from './components.js';
 
-function el(tag, text, className) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-
-function seatList(record) {
+export function seatList(record) {
   return record.seats
     .map(([row, col]) => seatLabel(row, col))
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .join(', ');
 }
 
+export function bookingFacts(record) {
+  const screening = getScreening(record.screeningId);
+  const movie = screening ? getMovie(screening.movieId) : null;
+  const venue = screening ? venueById(screening.venueId) : venueById('aud-900');
+  return {
+    screening,
+    movie,
+    venue,
+    title: movie ? movie.title : 'Campus screening',
+    dateLabel: screening ? formatDate(screening.date, 'long') : 'Date to be confirmed',
+    timeLabel: screening ? timeLabel(screening.time) : '',
+    runtime: movie ? durationLabel(movie.minutes) : '',
+    price: record.price
+  };
+}
+
+/** A barcode-style stub drawn from the booking reference (not a QR code). */
+function ticketStub(record) {
+  const stub = el('div', null, 'ticket-stub');
+  const bars = el('div', null, 'ticket-bars');
+  bars.setAttribute('aria-hidden', 'true');
+
+  const source = record.id.replace(/[^A-Z0-9]/g, '');
+  for (let index = 0; index < source.length * 3; index += 1) {
+    const charCode = source.charCodeAt(index % source.length) + index * 7;
+    const bar = el('i');
+    bar.style.width = `${2 + (charCode % 3)}px`;
+    bar.style.height = `${18 + (charCode % 16)}px`;
+    bars.append(bar);
+  }
+
+  stub.append(bars, el('span', record.id, 'ticket-ref'));
+  return stub;
+}
+
 export function downloadTicket(record) {
+  const facts = bookingFacts(record);
   const lines = [
-    'SEATWISE CAMPUS',
+    'SEATWISE CAMPUS — RESERVATION CONFIRMATION',
     record.id,
     '',
-    EVENT.name,
-    `${EVENT.dateLong}, ${EVENT.time}`,
-    EVENT.venue,
+    facts.title,
+    `${facts.dateLabel} at ${facts.timeLabel}`,
+    `${facts.venue.name} — ${facts.venue.note}`,
     '',
     `Name: ${record.name}`,
-    `Seats: ${seatList(record)}`,
-    `Total: GHS ${record.seats.length * PRICE} (pay at the door)`,
+    record.email ? `Email: ${record.email}` : '',
+    `Seats: ${seatList(record)} (${record.seats.length})`,
+    `Total: ${money(record.seats.length * facts.price)} — pay at the door`,
+    `Status: ${record.status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED'}`,
+    record.checkedIn ? 'Checked in at the door.' : '',
     '',
-    `Doors open ${EVENT.doors}. Bring this reference.`,
-    '',
-    'Classroom demo — no payment has been collected.'
-  ];
+    'Doors open 30 minutes before the film.',
+    'This is a classroom demo: no payment has been collected.'
+  ].filter(line => line !== '');
 
   const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -49,69 +91,118 @@ export function downloadTicket(record) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function bookingCard(record, onCancel) {
-  const card = document.createElement('article');
-  card.className = 'booking-record';
-  card.append(
-    el('h3', record.id),
-    el('p', `Booked for ${record.name}`),
-    el('p', `Seats ${seatList(record)} · GH₵ ${record.seats.length * PRICE}`),
-    el('p', `${EVENT.name} · ${EVENT.dateLabel} · ${EVENT.time}`),
-    el('p', `${EVENT.venue} · Payment at the door`)
+/**
+ * One ticket card.
+ * @param {object} record booking record
+ * @param {{onCancel?: Function, actions?: boolean}} options
+ */
+export function ticketCard(record, { onCancel, actions = true } = {}) {
+  const facts = bookingFacts(record);
+  const card = el('article', null, `ticket-card is-${record.status}`);
+
+  const head = el('div', null, 'ticket-head');
+  const titleBlock = el('div');
+  titleBlock.append(
+    el('p', facts.movie ? facts.movie.genres.join(' · ') : 'Campus Film Club', 'ticket-kicker'),
+    el('h3', facts.title),
+    el('p', `${facts.dateLabel} · ${facts.timeLabel}`, 'ticket-when')
   );
+  head.append(titleBlock, statusPill(record.checkedIn ? 'confirmed' : record.status));
 
-  const actions = document.createElement('div');
-  actions.className = 'record-actions';
+  const factsGrid = el('dl', null, 'ticket-facts');
+  const rows = [
+    ['Booking ref', record.id],
+    ['Name', record.name],
+    ['Venue', facts.venue.name],
+    ['Seats', seatList(record)],
+    ['Total', money(record.seats.length * facts.price)],
+    ['Runtime', facts.runtime]
+  ];
 
-  const download = el('button', 'Download ticket');
-  download.type = 'button';
-  download.addEventListener('click', () => downloadTicket(record));
-
-  const cancel = el('button', 'Cancel booking', 'cancel-booking');
-  cancel.type = 'button';
-  cancel.addEventListener('click', () => {
-    if (cancel.dataset.confirm !== 'true') {
-      cancel.dataset.confirm = 'true';
-      cancel.textContent = 'Confirm cancellation';
-      return;
-    }
-    onCancel(record.id);
+  rows.forEach(([label, value]) => {
+    const row = el('div');
+    row.append(el('dt', label), el('dd', value));
+    factsGrid.append(row);
   });
 
-  actions.append(download, cancel);
-  card.append(actions);
+  const body = el('div', null, 'ticket-body');
+  body.append(head, factsGrid);
+
+  const aside = el('div', null, 'ticket-aside');
+  aside.append(ticketStub(record));
+  if (record.checkedIn) aside.append(el('p', 'Checked in at the door', 'ticket-checked'));
+
+  card.append(body, aside);
+
+  if (actions) {
+    const actionsRow = el('div', null, 'record-actions');
+    const download = el('button', 'Download ticket');
+    download.type = 'button';
+    download.addEventListener('click', () => downloadTicket(record));
+
+    const cancel = el('button', 'Cancel booking', 'cancel-booking');
+    cancel.type = 'button';
+    cancel.disabled = record.status === 'cancelled' || record.checkedIn;
+    cancel.addEventListener('click', () => {
+      if (cancel.dataset.confirm !== 'true') {
+        cancel.dataset.confirm = 'true';
+        cancel.textContent = 'Confirm cancellation';
+        return;
+      }
+      if (onCancel) onCancel(record.id);
+    });
+
+    actionsRow.append(download, cancel);
+    card.append(actionsRow);
+  }
+
+  if (record.status === 'cancelled') {
+    card.append(el('p', 'Cancelled — these seats were released back to the hall.', 'ticket-note'));
+  }
+
   return card;
 }
 
-export function renderTicketDialog(refs, records, { single = false, onCancel } = {}) {
+export function renderTicketDialog(refs, record) {
   const content = refs.content;
   content.replaceChildren();
+  const facts = bookingFacts(record);
 
-  content.append(
-    el('p', single ? 'Your campus movie night is booked.' : 'Saved in this browser', 'dialog-kicker')
-  );
-
-  const heading = el('h2', single ? 'See you at the movies.' : 'My tickets');
+  content.append(el('p', 'Your campus cinema is reserved.', 'dialog-kicker'));
+  const heading = el('h2', 'See you at the movies.');
   heading.id = 'dialog-title';
   content.append(heading);
-
-  if (!records.length) {
-    content.append(el('p', 'No tickets yet. Pick a seat and make a night of it.', 'dialog-empty'));
-  }
-
-  records.forEach(record => content.append(bookingCard(record, onCancel)));
-
-  const link = el('a', 'View all my tickets ↗', 'dialog-link');
-  link.href = 'tickets.html';
-  content.append(link);
 
   content.append(
     el(
       'p',
-      'Classroom demo: bookings live in this browser’s storage. No payment has been collected.',
+      `${facts.title} · ${facts.dateLabel} · ${facts.timeLabel} · ${facts.venue.name}. Booking reference ${record.id}.`,
+      'dialog-lead'
+    )
+  );
+
+  content.append(ticketCard(record, { actions: false }));
+
+  const actions = el('div', null, 'dialog-actions');
+  const download = el('button', 'Download ticket', 'primary-button');
+  download.type = 'button';
+  download.addEventListener('click', () => downloadTicket(record));
+
+  const view = el('a', 'View my tickets ↗', 'secondary-button');
+  view.href = 'tickets.html';
+
+  actions.append(download, view);
+  content.append(actions);
+
+  content.append(
+    el(
+      'p',
+      'Classroom demo: this reservation lives in this browser and no payment has been collected.',
       'dialog-note'
     )
   );
 
   if (!refs.dialog.open) refs.dialog.showModal();
 }
+
+export { statusOf };

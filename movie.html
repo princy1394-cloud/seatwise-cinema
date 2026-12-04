@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="Film details, screenings, ratings and reviews for the SeatWise Campus cinema.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Film details · SeatWise Campus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/movie.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="index.html" aria-label="SeatWise Campus home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9v15h16V9M8 20v11h24V20M12 31v5m16-5v5"/></svg>
+      <span>SeatWise<small>Campus</small></span>
+    </a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+      <span class="menu-lines" aria-hidden="true"></span>Menu
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
+      <a class="nav-item" href="booking.html">Book seats</a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
+    </nav>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
+  </header>
+
+  <main class="page-width" id="main">
+    <p class="page-kicker back-link"><a href="movies.html">← Back to the catalogue</a></p>
+
+    <div id="movie-page">
+      <section class="movie-hero" aria-labelledby="movie-title">
+        <div class="movie-poster-slot" id="movie-poster"></div>
+        <div class="movie-copy">
+          <p class="page-kicker" id="movie-kicker"></p>
+          <h1 id="movie-title"></h1>
+          <p class="movie-tagline" id="movie-tagline"></p>
+          <div class="movie-facts">
+            <span id="movie-meta"></span>
+            <span class="rating-slot" id="movie-rating"></span>
+          </div>
+          <p class="prose" id="movie-synopsis"></p>
+          <div class="genre-row" id="movie-genres"></div>
+          <div class="movie-actions">
+            <a class="primary-link" href="#movie-screenings">Choose a screening <span aria-hidden="true">↘</span></a>
+            <button class="secondary-button" id="fav-button" type="button" aria-pressed="false">♡ Save to favourites</button>
+          </div>
+          <dl class="credit-list">
+            <div><dt>Director</dt><dd id="movie-director"></dd></div>
+            <div><dt>Cast</dt><dd id="movie-cast"></dd></div>
+          </dl>
+          <p class="campus-note" id="campus-note" hidden>Your campus email is on your account — students get the member rate at the door.</p>
+        </div>
+      </section>
+
+      <section class="content-section" id="movie-screenings" aria-labelledby="screenings-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Pick a night</p>
+            <h2 id="screenings-title">Screenings</h2>
+          </div>
+          <span class="section-note" id="movie-screening-count"></span>
+        </div>
+        <div class="screening-list" id="movie-screenings-list"></div>
+      </section>
+
+      <section class="content-section reviews-section" aria-labelledby="reviews-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">From the audience</p>
+            <h2 id="reviews-title">Student reviews</h2>
+          </div>
+          <div class="review-summary" id="movie-review-summary"></div>
+        </div>
+
+        <div class="review-list" id="review-list"></div>
+
+        <form class="stack-form review-form" id="review-form" hidden>
+          <h3>Rate this film</h3>
+          <label for="review-rating">Your rating</label>
+          <select id="review-rating" name="rating">
+            <option value="5">5 — Outstanding</option>
+            <option value="4">4 — Very good</option>
+            <option value="3" selected>3 — Worth watching</option>
+            <option value="2">2 — Not for me</option>
+            <option value="1">1 — Skip it</option>
+          </select>
+          <label for="review-text">Your review <span class="label-note">(optional, 400 characters)</span></label>
+          <textarea id="review-text" name="text" rows="4" maxlength="400" placeholder="What did the room think?"></textarea>
+          <button class="primary-button" id="review-submit" type="submit">Save review <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="campus-note" id="review-signin">
+          <a href="account.html?mode=login">Sign in</a> to rate this film and keep it in your account.
+        </p>
+      </section>
+    </div>
+
+    <div class="empty-panel" id="movie-missing" hidden>
+      <div class="array-symbol" aria-hidden="true">[]</div>
+      <h2>That film is not in the catalogue.</h2>
+      <p>The link may be out of date. Browse everything showing on campus instead.</p>
+      <a class="secondary-button" href="movies.html">Back to the catalogue</a>
+    </div>
+  </main>
+
+  <footer class="page-width site-footer">
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

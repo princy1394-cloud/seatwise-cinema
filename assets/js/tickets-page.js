@@ -1,68 +1,104 @@
 /**
- * My tickets page: list every saved reservation, download a copy or cancel.
+ * My tickets: every reservation this student holds, with cancel and download.
+ * Cancelling marks the record cancelled and releases its seats through the
+ * same storage the booking page reads.
  */
 
-import { PRICE, STORAGE_KEY, money } from './data.js';
-import { SeatStore } from './store.js';
-import { loadReservations, saveReservations } from './storage.js';
-import { bookingCard } from './tickets.js';
-import { setTicketBadge, showToast } from './ui.js';
+import { money } from './data.js';
+import { cancelBooking, currentUser, listBookings, notify } from './db.js';
+import { ticketCard } from './tickets.js';
+import { el, setTicketBadge, showToast } from './ui.js';
 
 const list = document.getElementById('tickets-list');
 const empty = document.getElementById('tickets-empty');
 const summary = document.getElementById('tickets-summary');
+const filters = document.getElementById('ticket-filters');
 const summaryRefs = {
   tickets: document.getElementById('summary-tickets'),
   seats: document.getElementById('summary-seats'),
   total: document.getElementById('summary-total')
 };
 
-const store = new SeatStore();
-let warned = false;
+let filter = 'all';
+
+/** Bookings belonging to this student (guest bookings on this device included). */
+function mine() {
+  const user = currentUser();
+  const all = listBookings();
+  if (!user) return all;
+  return all.filter(booking => !booking.userId || booking.userId === user.id);
+}
 
 function render() {
-  const { records, error } = loadReservations();
-  store.setReservations(records);
+  if (!list) return;
+  const user = currentUser();
+  const records = mine().slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
-  list.replaceChildren();
-  const hasTickets = records.length > 0;
-  empty.hidden = hasTickets;
-  summary.hidden = !hasTickets;
-
-  const seatCount = records.reduce((total, record) => total + record.seats.length, 0);
-  summaryRefs.tickets.textContent = String(records.length);
-  summaryRefs.seats.textContent = String(seatCount);
-  summaryRefs.total.textContent = money(seatCount * PRICE);
-
-  setTicketBadge(records.length);
-
-  records.forEach(record => {
-    list.append(bookingCard(record, cancelBooking));
+  const visible = records.filter(record => {
+    if (filter === 'cancelled') return record.status === 'cancelled';
+    if (filter === 'confirmed') return record.status === 'confirmed';
+    return true;
   });
 
-  if (!warned && (error === 'storage' || error === 'corrupt')) {
-    warned = true;
-    showToast('Saved tickets could not be read. The list may be incomplete.');
+  list.replaceChildren();
+  const hasAny = records.length > 0;
+  const confirmed = records.filter(record => record.status === 'confirmed');
+  const seats = confirmed.reduce((sum, record) => sum + record.seats.length, 0);
+
+  if (empty) empty.hidden = hasAny;
+  if (summary) summary.hidden = !hasAny;
+  if (filters) filters.hidden = !hasAny;
+
+  if (summaryRefs.tickets) summaryRefs.tickets.textContent = String(confirmed.length);
+  if (summaryRefs.seats) summaryRefs.seats.textContent = String(seats);
+  if (summaryRefs.total) {
+    summaryRefs.total.textContent = money(
+      confirmed.reduce((sum, record) => sum + record.seats.length * record.price, 0)
+    );
+  }
+
+  if (!visible.length && hasAny) {
+    list.append(el('p', 'No tickets in this view.', 'rail-empty'));
+  }
+
+  visible.forEach(record => list.append(ticketCard(record, { onCancel: handleCancel })));
+  setTicketBadge(confirmed.length);
+
+  const who = document.querySelector('[data-ticket-owner]');
+  if (who) {
+    who.textContent = user
+      ? `Signed in as ${user.name} — showing your bookings plus any made on this device as a guest.`
+      : 'Not signed in — showing every booking saved in this browser.';
   }
 }
 
-function cancelBooking(id) {
-  const { records } = loadReservations();
-  const remaining = records.filter(record => record.id !== id);
-  if (remaining.length === records.length) return;
-
-  if (!saveReservations(remaining)) {
-    showToast('Could not update your tickets. Browser storage is unavailable.');
+function handleCancel(id) {
+  const result = cancelBooking(id, { allowAny: true });
+  if (!result.ok) {
+    showToast(result.error);
     return;
   }
-
   showToast('Reservation cancelled — those seats are available again.');
+  notify();
   render();
+}
+
+if (filters) {
+  filters.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('.filter-chip') : null;
+    if (!button) return;
+    filter = button.dataset.filter || 'all';
+    filters.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
+    });
+    render();
+  });
 }
 
 render();
 
+window.addEventListener('seatwise:change', render);
 window.addEventListener('storage', event => {
-  if (event.key && event.key !== STORAGE_KEY) return;
+  if (event.key && !event.key.startsWith('seatwise.campus')) return;
   render();
 });

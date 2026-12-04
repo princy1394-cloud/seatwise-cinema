@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="SeatWise Campus administrator dashboard: movies, screenings, bookings and ticket verification.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <title>Admin dashboard · SeatWise Campus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/admin.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="index.html" aria-label="SeatWise Campus home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9v15h16V9M8 20v11h24V20M12 31v5m16-5v5"/></svg>
+      <span>SeatWise<small>Campus</small></span>
+    </a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+      <span class="menu-lines" aria-hidden="true"></span>Menu
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
+      <a class="nav-item" href="booking.html">Book seats</a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
+    </nav>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
+  </header>
+
+  <main class="page-width" id="main">
+    <section class="gate-panel" id="admin-gate" hidden>
+      <div class="array-symbol" aria-hidden="true">[]</div>
+      <h1 id="gate-title">Sign in to open the dashboard</h1>
+      <p id="gate-text">Use the demo administrator account to manage movies, screenings and tickets.</p>
+      <a class="primary-link" id="gate-link" href="account.html?mode=login">Sign in as administrator</a>
+    </section>
+
+    <div id="admin-app" hidden>
+      <div class="page-head">
+        <div>
+          <p class="page-kicker">Administrator · signed in as <span id="admin-user">—</span></p>
+          <h1>Cinema dashboard.</h1>
+          <p>Manage the catalogue, schedule screenings, follow bookings and check tickets at the door.</p>
+        </div>
+        <a class="secondary-button" href="movies.html">View the public site ↗</a>
+      </div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="admin-tab" type="button" role="tab" data-panel="panel-overview" aria-selected="true">Overview</button>
+        <button class="admin-tab" type="button" role="tab" data-panel="panel-movies" aria-selected="false">Movies</button>
+        <button class="admin-tab" type="button" role="tab" data-panel="panel-screenings" aria-selected="false">Screenings</button>
+        <button class="admin-tab" type="button" role="tab" data-panel="panel-bookings" aria-selected="false">Bookings</button>
+        <button class="admin-tab" type="button" role="tab" data-panel="panel-verify" aria-selected="false">Ticket check-in</button>
+      </div>
+
+      <section class="admin-panel" id="panel-overview" role="tabpanel" aria-label="Overview">
+        <div class="stat-grid admin-stats">
+          <div class="stat-card"><span>Students</span><strong id="stat-students">0</strong></div>
+          <div class="stat-card"><span>Movies</span><strong id="stat-movies">0</strong></div>
+          <div class="stat-card"><span>Screenings</span><strong id="stat-screenings">0</strong></div>
+          <div class="stat-card"><span>Bookings</span><strong id="stat-bookings">0</strong></div>
+          <div class="stat-card"><span>Seats booked</span><strong id="stat-seats">0</strong></div>
+          <div class="stat-card"><span>Seats available</span><strong id="stat-available">0</strong></div>
+          <div class="stat-card"><span>Due at the door</span><strong id="stat-revenue">GH₵ 0</strong></div>
+          <div class="stat-card"><span>Checked in</span><strong id="stat-checked">0 / 0</strong></div>
+        </div>
+
+        <div class="admin-columns">
+          <section class="admin-block" aria-labelledby="recent-title">
+            <h2 id="recent-title">Recent reservations</h2>
+            <div class="table-wrap">
+              <table class="method-table">
+                <thead>
+                  <tr><th scope="col">Reference</th><th scope="col">Student</th><th scope="col">Film</th><th scope="col">Seats</th><th scope="col">Door</th></tr>
+                </thead>
+                <tbody id="recent-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="admin-block" aria-labelledby="occupancy-title">
+            <h2 id="occupancy-title">Occupancy by screening</h2>
+            <div id="occupancy-list" class="occupancy-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="admin-panel" id="panel-movies" role="tabpanel" aria-label="Movies" hidden>
+        <div class="admin-columns admin-columns-wide">
+          <section class="admin-block">
+            <h2 id="movie-form-title">Add a movie</h2>
+            <form class="stack-form" id="movie-form" novalidate>
+              <input id="movie-id" name="id" type="hidden">
+              <label for="movie-title-field">Title</label>
+              <input id="movie-title" name="title" type="text" required maxlength="90" placeholder="Film title">
+              <div class="form-split">
+                <div>
+                  <label for="movie-year">Year</label>
+                  <input id="movie-year" name="year" type="number" min="1900" max="2099" required value="2026">
+                </div>
+                <div>
+                  <label for="movie-minutes">Runtime (min)</label>
+                  <input id="movie-minutes" name="minutes" type="number" min="20" max="400" required value="120">
+                </div>
+                <div>
+                  <label for="movie-cert">Classification</label>
+                  <select id="movie-cert" name="cert">
+                    <option value="G">G</option>
+                    <option value="PG">PG</option>
+                    <option value="PG-13" selected>PG-13</option>
+                    <option value="R">R</option>
+                    <option value="NR">NR</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="movie-rating">Rating (0–10)</label>
+                  <input id="movie-rating" name="rating" type="number" min="0" max="10" step="0.1" value="7.5">
+                </div>
+              </div>
+              <label for="movie-genres">Genres <span class="label-note">(ctrl / cmd-click for more than one)</span></label>
+              <select id="movie-genres" name="genres" multiple size="6"></select>
+              <label for="movie-director">Director</label>
+              <input id="movie-director" name="director" type="text" maxlength="80" placeholder="Director">
+              <label for="movie-synopsis">Synopsis</label>
+              <textarea id="movie-synopsis" name="synopsis" rows="4" maxlength="700" placeholder="What is the film about?"></textarea>
+              <label class="checkbox-field" for="movie-featured">
+                <input id="movie-featured" name="featured" type="checkbox">
+                Feature on the home page
+              </label>
+              <p class="field-error" id="movie-form-error" role="alert" hidden></p>
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Save movie <span aria-hidden="true">↗</span></button>
+                <button class="text-button" id="movie-cancel-edit" type="button" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="admin-block">
+            <h2>Catalogue</h2>
+            <div class="table-wrap">
+              <table class="method-table">
+                <thead>
+                  <tr><th scope="col">Movie</th><th scope="col">Year</th><th scope="col">Cert</th><th scope="col">★</th><th scope="col">Screens</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody id="admin-movies"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="admin-panel" id="panel-screenings" role="tabpanel" aria-label="Screenings" hidden>
+        <div class="admin-columns admin-columns-wide">
+          <section class="admin-block">
+            <h2>Schedule a screening</h2>
+            <form class="stack-form" id="screening-form" novalidate>
+              <label for="screening-movie">Movie</label>
+              <select id="screening-movie" name="movieId" required></select>
+              <div class="form-split">
+                <div>
+                  <label for="screening-date">Date</label>
+                  <input id="screening-date" name="date" type="date" required>
+                </div>
+                <div>
+                  <label for="screening-time">Time</label>
+                  <input id="screening-time" name="time" type="time" required value="19:00">
+                </div>
+              </div>
+              <label for="screening-venue">Venue</label>
+              <select id="screening-venue" name="venueId">
+                <option value="aud-900">Auditorium 900 (6 × 8)</option>
+                <option value="lt-b">Lecture Theatre B (5 × 6)</option>
+                <option value="studio-22">Studio 22 (4 × 6)</option>
+              </select>
+              <label for="screening-price">Price per seat (GH₵)</label>
+              <input id="screening-price" name="price" type="number" min="0" max="500" value="25" required>
+              <p class="field-error" id="screening-form-error" role="alert" hidden></p>
+              <button class="primary-button" type="submit">Add screening <span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+
+          <section class="admin-block">
+            <h2>All screenings</h2>
+            <div class="table-wrap">
+              <table class="method-table">
+                <thead>
+                  <tr><th scope="col">Film</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Venue</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody id="admin-screenings"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="admin-panel" id="panel-bookings" role="tabpanel" aria-label="Bookings" hidden>
+        <section class="admin-block">
+          <div class="admin-toolbar">
+            <label class="search-field" for="booking-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="booking-search" type="search" placeholder="Search reference, name or email…" autocomplete="off">
+            </label>
+            <div class="sort-field">
+              <label for="booking-screening">Screening</label>
+              <select id="booking-screening">
+                <option value="all">All screenings</option>
+              </select>
+            </div>
+            <span class="section-note" id="booking-count">0 records</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="method-table">
+              <thead>
+                <tr><th scope="col">Reference</th><th scope="col">Student</th><th scope="col">Film</th><th scope="col">Date</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+              </thead>
+              <tbody id="booking-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="admin-panel" id="panel-verify" role="tabpanel" aria-label="Ticket check-in" hidden>
+        <section class="admin-block verify-block">
+          <h2>Check a ticket at the door</h2>
+          <p class="prose">Type the booking reference from a student's ticket. A valid ticket can be checked in once — a second attempt is refused, which blocks duplicate entry.</p>
+          <form class="verify-form" id="verify-form" novalidate>
+            <label class="visually-hidden" for="verify-input">Booking reference</label>
+            <input id="verify-input" type="text" placeholder="SW-XXXXXXXXXX" maxlength="20" autocomplete="off" required>
+            <button class="primary-button" type="submit">Verify ticket <span aria-hidden="true">↗</span></button>
+          </form>
+          <div id="verify-result" class="verify-result"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page-width site-footer">
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

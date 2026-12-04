@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="Sign in to SeatWise Campus to keep favourites, reviews and reservations together.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>My account · SeatWise Campus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/account.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="index.html" aria-label="SeatWise Campus home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9v15h16V9M8 20v11h24V20M12 31v5m16-5v5"/></svg>
+      <span>SeatWise<small>Campus</small></span>
+    </a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+      <span class="menu-lines" aria-hidden="true"></span>Menu
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
+      <a class="nav-item" href="booking.html">Book seats</a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
+    </nav>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
+  </header>
+
+  <main class="page-width" id="main">
+    <section class="auth-shell" id="auth-panel" hidden>
+      <div class="auth-copy">
+        <p class="page-kicker">Student account</p>
+        <h1>Sign in to SeatWise.</h1>
+        <p>An account keeps your reservations, favourites and reviews together. You can still book seats as a guest — an account simply remembers you.</p>
+        <ul class="auth-points">
+          <li>Passwords are hashed with PBKDF2 before they are stored.</li>
+          <li>Campus email addresses are recognised for the student rate.</li>
+          <li>This build has no server: the account lives in this browser.</li>
+        </ul>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Sign in or register">
+          <button class="auth-tab" type="button" role="tab" data-auth-tab="login" aria-selected="true">Sign in</button>
+          <button class="auth-tab" type="button" role="tab" data-auth-tab="register" aria-selected="false">Create account</button>
+        </div>
+
+        <form class="stack-form" id="login-form" novalidate>
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@campus.edu.gh">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <p class="field-error" id="login-error" role="alert" hidden></p>
+          <button class="primary-button" id="login-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+          <p class="form-hint">Demo administrator: <code>admin@campus.edu.gh</code> / <code>Admin@2026</code></p>
+        </form>
+
+        <form class="stack-form" id="register-form" novalidate hidden>
+          <label for="register-name">Full name</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" required maxlength="60" placeholder="Ama Mensah">
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required placeholder="you@campus.edu.gh">
+          <div class="form-split">
+            <div>
+              <label for="register-student-id">Student ID <span class="label-note">(optional)</span></label>
+              <input id="register-student-id" name="studentId" type="text" maxlength="20" placeholder="UG-1234567">
+            </div>
+            <div>
+              <label for="register-programme">Programme <span class="label-note">(optional)</span></label>
+              <input id="register-programme" name="programme" type="text" maxlength="60" placeholder="Computer Science">
+            </div>
+          </div>
+          <label for="register-password">Password</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint">
+          <p class="form-hint" id="password-hint">At least 8 characters, with one letter and one number.</p>
+          <p class="field-error" id="register-error" role="alert" hidden></p>
+          <button class="primary-button" id="register-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </section>
+
+    <section id="account-panel" hidden>
+      <div class="page-head">
+        <div>
+          <p class="page-kicker">Student profile</p>
+          <h1 id="account-name">Student</h1>
+          <p id="account-email">student@campus.edu.gh</p>
+        </div>
+        <div class="account-actions">
+          <a class="secondary-button" id="account-admin-link" href="admin.html" hidden>Admin dashboard ↗</a>
+          <button class="text-button" id="logout-button" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="account-layout">
+        <aside class="account-card">
+          <h2>Account</h2>
+          <dl class="account-facts">
+            <div><dt>Role</dt><dd id="account-role">Student</dd></div>
+            <div><dt>Student ID</dt><dd id="account-student-id">Not provided</dd></div>
+            <div><dt>Programme</dt><dd id="account-programme">Not provided</dd></div>
+            <div><dt>Member since</dt><dd id="account-since">—</dd></div>
+          </dl>
+          <p class="verified-badge" id="account-verified">Campus email verified</p>
+          <a class="primary-link" href="tickets.html">My bookings ↗</a>
+        </aside>
+
+        <div class="account-main">
+          <div class="stat-grid">
+            <div class="stat-card"><span>Bookings</span><strong id="stat-bookings">0</strong></div>
+            <div class="stat-card"><span>Seats held</span><strong id="stat-seats">0</strong></div>
+            <div class="stat-card"><span>Favourites</span><strong id="stat-favourites">0</strong></div>
+            <div class="stat-card"><span>Reviews</span><strong id="stat-reviews">0</strong></div>
+            <div class="stat-card"><span>Due at the door</span><strong id="stat-spend">GH₵ 0</strong></div>
+          </div>
+
+          <section class="account-block" aria-labelledby="account-bookings-title">
+            <div class="section-heading">
+              <h2 id="account-bookings-title">Recent reservations</h2>
+              <a class="section-link" href="tickets.html">All tickets ↘</a>
+            </div>
+            <div id="account-bookings" class="account-bookings"></div>
+          </section>
+
+          <section class="account-block" aria-labelledby="account-favourites-title">
+            <div class="section-heading">
+              <h2 id="account-favourites-title">Your favourites</h2>
+              <a class="section-link" href="movies.html">Add more ↘</a>
+            </div>
+            <div class="movie-grid movie-grid-tight" id="account-favourites"></div>
+          </section>
+
+          <section class="account-block" aria-labelledby="account-reviews-title">
+            <div class="section-heading">
+              <h2 id="account-reviews-title">Your reviews</h2>
+            </div>
+            <div id="account-reviews" class="account-reviews"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-width site-footer">
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,10 +1,9 @@
 /**
- * Shared site chrome: mobile navigation and the ticket count badge.
+ * Shared site chrome: mobile navigation, account state and the ticket badge.
  * Loaded by every page.
  */
 
-import { STORAGE_KEY } from './data.js';
-import { loadReservations } from './storage.js';
+import { currentUser, listBookings } from './db.js';
 import { setTicketBadge } from './ui.js';
 
 const menuButton = document.getElementById('menu-button');
@@ -33,13 +32,63 @@ if (menuButton && nav) {
   });
 }
 
-function refreshBadge() {
-  setTicketBadge(loadReservations().records.length);
+/** Mark the current page in the navigation. */
+function markCurrentPage() {
+  if (!nav) return;
+  const here = window.location.pathname.split('/').pop() || 'index.html';
+  nav.querySelectorAll('a[href]').forEach(link => {
+    const target = link.getAttribute('href').split('?')[0];
+    if (target === here) link.setAttribute('aria-current', 'page');
+  });
 }
 
+/** Show the signed-in student in the header, and the admin link for admins. */
+function paintAccount() {
+  const user = currentUser();
+  const slot = document.querySelector('[data-account-slot]');
+  const adminLinks = document.querySelectorAll('[data-admin-only]');
+
+  adminLinks.forEach(link => {
+    link.hidden = !user || user.role !== 'admin';
+  });
+
+  if (!slot) return;
+  slot.replaceChildren();
+
+  const link = document.createElement('a');
+  link.className = 'account-chip';
+  link.href = user ? 'account.html' : 'account.html?mode=login';
+
+  const dot = document.createElement('span');
+  dot.className = 'account-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const label = document.createElement('span');
+  label.textContent = user ? user.name.split(' ')[0] : 'Sign in';
+
+  link.append(dot, label);
+  if (user) link.setAttribute('aria-label', `Signed in as ${user.name} — open your account`);
+  slot.append(link);
+}
+
+function refreshBadge() {
+  const user = currentUser();
+  const bookings = listBookings().filter(booking => booking.status === 'confirmed');
+  const mine = user ? bookings.filter(booking => !booking.userId || booking.userId === user.id) : bookings;
+  setTicketBadge(mine.length);
+}
+
+markCurrentPage();
+paintAccount();
 refreshBadge();
 
+window.addEventListener('seatwise:change', () => {
+  paintAccount();
+  refreshBadge();
+});
+
 window.addEventListener('storage', event => {
-  if (event.key && event.key !== STORAGE_KEY) return;
+  if (event.key && !event.key.startsWith('seatwise.campus')) return;
+  paintAccount();
   refreshBadge();
 });

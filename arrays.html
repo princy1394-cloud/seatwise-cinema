@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142522">
-  <meta name="description" content="How SeatWise Campus models a 6 × 8 auditorium, a selection and a set of tickets with JavaScript arrays.">
+  <meta name="description" content="Practical implementation of arrays in SeatWise Campus: one-dimensional arrays, a two-dimensional seat map, arrays of objects and the operations that power search, filtering, sorting and booking.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>How the seat array works · SeatWise Campus</title>
+  <title>How the arrays work · SeatWise Campus</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,26 +29,32 @@
     </button>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
       <a class="nav-item" href="booking.html">Book seats</a>
       <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
-      <a class="nav-item" href="arrays.html" aria-current="page">The array</a>
+      <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
     </nav>
-    <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
   </header>
 
   <main class="page-width" id="main">
     <div class="page-head">
       <div>
-        <p class="page-kicker">Data structures · arrays</p>
-        <h1>48 seats, one array.</h1>
-        <p>How a whole auditorium, a live selection and a pile of tickets fit into plain JavaScript arrays — no database, no framework.</p>
+        <p class="page-kicker">Practical implementation of arrays</p>
+        <h1>48 seats, ten films, one array.</h1>
+        <p>This page is generated from the same stored data the site runs on: the seat grid of a real screening and a live view of the movie catalogue. Nothing here is a mock-up.</p>
       </div>
       <a class="primary-link" href="booking.html">Try it on the seat map <span aria-hidden="true">↗</span></a>
     </div>
 
     <section class="content-section" aria-labelledby="model-title">
-      <h2 id="model-title">The data model</h2>
-      <p class="prose">The room is a <strong>two-dimensional array</strong>: six rows, each an array of eight numbers. A cell is <code>0</code> when the seat is available, <code>1</code> when it is selected and <code>2</code> when it is booked. The snapshot below is read from the same browser storage used by the booking page.</p>
+      <h2 id="model-title">1. The two-dimensional seat array</h2>
+      <p class="prose">Each venue is a <strong>rows × columns</strong> array of numbers. A cell is <code>0</code> when the seat is available, <code>1</code> when it is selected and <code>2</code> when it is booked for that screening. The snapshot below is read from the same browser storage the booking page writes to, so the numbers change as tickets are made or cancelled.</p>
+      <p class="snapshot-caption" id="snapshot-caption">Loading the next screening…</p>
 
       <div class="array-explainer">
         <div class="grid-diagram-panel">
@@ -62,49 +68,115 @@
             <div><dt>Booked</dt><dd id="lab-booked">8</dd></div>
             <div><dt>Selected</dt><dd id="lab-selected">0</dd></div>
             <div><dt>Booking total</dt><dd id="lab-total">GH₵ 0</dd></div>
+            <div><dt>Status</dt><dd id="lab-soldout">—</dd></div>
           </dl>
           <p class="array-first"><code>grid.flat().findIndex(s =&gt; s !== 2)</code> → <strong id="lab-first">index 0 → A1</strong></p>
           <div class="array-strip" id="array-strip" aria-hidden="true"></div>
-          <p class="array-first">Flat view: the same 48 cells in reading order, row by row.</p>
+          <p class="array-first">Flat view: every cell in reading order, row by row.</p>
         </div>
       </div>
 
-      <pre class="code-card code-wide"><code><span class="code-comment">// data.js — the shape of the room</span>
-export const LAYOUT = Object.freeze({ rows: 6, cols: 8 });
+      <pre class="code-card code-wide"><code><span class="code-comment">// data.js — one record per venue, each with its own room shape</span>
+export const VENUES = [
+  { id: 'aud-900',  name: 'Auditorium 900',   rows: 6, cols: 8 },
+  { id: 'lt-b',     name: 'Lecture Theatre B', rows: 5, cols: 6 },
+  { id: 'studio-22', name: 'Studio 22',        rows: 4, cols: 6 }
+];
 
-<span class="code-comment">// store.js — build and fill the grid</span>
-this.grid = Array.from({ length: LAYOUT.rows }, () =&gt;
-  new Array(LAYOUT.cols).fill(0)
+<span class="code-comment">// store.js — build the grid from the venue, not from a constant</span>
+this.grid = Array.from({ length: rows }, () =&gt;
+  new Array(cols).fill(0)
 );</code></pre>
     </section>
 
+    <section class="content-section" aria-labelledby="cat-title">
+      <h2 id="cat-title">2. Arrays of objects: the catalogue</h2>
+      <p class="prose">The movie catalogue is an <strong>array of objects</strong>. Genres are a separate one-dimensional array of strings, and each movie stores a small array of genres plus an array of cast names. The figures below are computed from that array every time this page loads.</p>
+
+      <dl class="array-stats stat-strip">
+        <div><dt>Movies</dt><dd id="cat-count">0</dd></div>
+        <div><dt>Genres</dt><dd id="cat-genres">0</dd></div>
+        <div><dt>Average rating</dt><dd id="cat-avg">0</dd></div>
+        <div><dt>Total runtime</dt><dd id="cat-hours">0</dd></div>
+        <div><dt>Longest film</dt><dd id="cat-longest">—</dd></div>
+        <div><dt>Best rated</dt><dd id="cat-best">—</dd></div>
+      </dl>
+
+      <div class="demo-panel">
+        <h3>Search, filter and sort — live</h3>
+        <p class="array-hint">These controls call the same <code>searchMovies()</code>, <code>filterByGenre()</code> and <code>sortMovies()</code> functions the catalogue page uses.</p>
+        <div class="demo-controls">
+          <label class="search-field" for="demo-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="demo-search" type="search" placeholder="Search the array of movies…" autocomplete="off">
+          </label>
+          <div class="sort-field">
+            <label for="demo-sort">Sort</label>
+            <select id="demo-sort">
+              <option value="popular">Popularity</option>
+              <option value="rating">Rating</option>
+              <option value="title">Title</option>
+              <option value="duration">Runtime</option>
+            </select>
+          </div>
+        </div>
+        <div class="genre-filter" id="demo-genres" role="group" aria-label="Filter the demo by genre"></div>
+        <p class="demo-count" id="demo-count">0 records</p>
+        <ul class="demo-results" id="demo-results"></ul>
+      </div>
+
+      <pre class="code-card code-wide"><code><span class="code-comment">// db.js — searching, filtering and sorting are real features</span>
+export function searchMovies(query, movies = listMovies()) {
+  const needle = cleanText(query, 60).toLowerCase();
+  if (!needle) return movies.slice();
+  return movies.filter(movie =&gt;
+    [movie.title, movie.director, ...movie.cast, ...movie.genres]
+      .join(' ')
+      .toLowerCase()
+      .includes(needle)
+  );
+}
+
+export function filterByGenre(genre, movies = listMovies()) {
+  if (!genre || genre === 'All') return movies.slice();
+  return movies.filter(movie =&gt; movie.genres.includes(genre));
+}
+
+export function sortMovies(movies, by = 'popular') {
+  const sorted = movies.slice();           <span class="code-comment">// never mutate the source</span>
+  if (by === 'rating') return sorted.sort((a, b) =&gt; b.rating - a.rating);
+  return sorted.sort((a, b) =&gt; b.popularity - a.popularity);
+}</code></pre>
+    </section>
+
     <section class="content-section" aria-labelledby="methods-title">
-      <h2 id="methods-title">Every array operation in the project</h2>
+      <h2 id="methods-title">3. Every array operation, and where it runs</h2>
       <div class="table-wrap">
         <table class="method-table">
           <thead>
-            <tr><th scope="col">Method</th><th scope="col">What it does here</th><th scope="col">Where</th></tr>
+            <tr><th scope="col">Operation</th><th scope="col">Method</th><th scope="col">What it does in SeatWise</th><th scope="col">Where</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>Array.from()</code></td><td>Builds the six row arrays that make up the room.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>fill()</code></td><td>Seeds every seat in a row as available (<code>0</code>).</td><td><code>store.js</code></td></tr>
-            <tr><td><code>flat()</code></td><td>Turns the 6 × 8 grid into one list of 48 values for counting.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>flatMap()</code></td><td>Flattens saved tickets into their <code>[row, col]</code> seat pairs.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>forEach()</code></td><td>Writes booked and selected state back into the grid.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>filter()</code></td><td>Drops booked seats from a selection and counts what is left.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>includes()</code></td><td>Checks whether a seat index is already selected.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>push()</code> / <code>splice</code></td><td>Adds a seat to the selection; records are removed by filtering.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>reduce()</code></td><td>Adds up the ticket price for the current selection.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>map()</code></td><td>Converts flat indexes into labels such as <code>C4</code>.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>sort()</code></td><td>Orders selected seats by row, then by seat number.</td><td><code>store.js</code></td></tr>
-            <tr><td><code>slice()</code></td><td>Copies the best block of adjacent free seats for auto-pick.</td><td><code>store.js</code></td></tr>
+            <tr><td>Creation</td><td><code>Array.from()</code>, <code>fill()</code></td><td>Builds each venue's seat grid and seeds every seat as available.</td><td><code>store.js</code></td></tr>
+            <tr><td>Traversal</td><td><code>forEach()</code></td><td>Draws the seat map, writes booked cells into the grid, prints every table row.</td><td><code>ui.js</code>, <code>admin.js</code></td></tr>
+            <tr><td>Searching</td><td><code>filter()</code>, <code>includes()</code>, <code>find()</code></td><td>Movie search, genre filter, booking lookup by reference, seat clash checks.</td><td><code>db.js</code>, <code>store.js</code></td></tr>
+            <tr><td>Sorting</td><td><code>sort()</code></td><td>Popularity, rating, newest, title and runtime ordering on a copied array.</td><td><code>db.js</code></td></tr>
+            <tr><td>Filtering</td><td><code>filter()</code></td><td>Search results, available seats, confirmed bookings for one screening.</td><td><code>db.js</code></td></tr>
+            <tr><td>Insertion</td><td><code>push()</code></td><td>Adds a booking, a movie, a screening, a review or a poll vote.</td><td><code>db.js</code></td></tr>
+            <tr><td>Removal</td><td><code>filter()</code> + reassignment</td><td>Deletes a movie or screening; removes a seat from the selection.</td><td><code>db.js</code>, <code>store.js</code></td></tr>
+            <tr><td>Updating</td><td><code>map()</code>, index assignment</td><td>Marks a booking cancelled, sets <code>checkedIn</code>, edits a movie or screening in place.</td><td><code>db.js</code></td></tr>
+            <tr><td>Counting</td><td><code>length</code>, <code>reduce()</code></td><td>Available seats, seats held, money due, occupancy percentages, dashboard totals.</td><td><code>store.js</code>, <code>db.js</code></td></tr>
+            <tr><td>Min / max</td><td><code>reduce()</code></td><td>Longest film and best-rated film in the catalogue stats.</td><td><code>db.js</code></td></tr>
+            <tr><td>Flattening</td><td><code>flat()</code>, <code>flatMap()</code></td><td>Turns the 2D grid into 48 values, and bookings into their seat pairs.</td><td><code>store.js</code></td></tr>
+            <tr><td>Nested loops</td><td>nested <code>forEach()</code></td><td>Reads every row, then every seat in that row, to rebuild availability.</td><td><code>store.js</code></td></tr>
+            <tr><td>Copying</td><td><code>slice()</code></td><td>Copies the best block of adjacent free seats for auto-pick.</td><td><code>store.js</code></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <section class="content-section" aria-labelledby="flow-title">
-      <h2 id="flow-title">The booking flow, step by step</h2>
+      <h2 id="flow-title">4. The booking flow, step by step</h2>
       <div class="code-grid">
         <figure class="code-figure">
           <figcaption><span>1</span> Selecting a seat</figcaption>
@@ -115,7 +187,7 @@ this.grid = Array.from({ length: LAYOUT.rows }, () =&gt;
     this.selected = this.selected
       .filter(item =&gt; item !== index);
   } else if (
-    this.selected.length &lt; MAX_SEATS
+    this.selected.length &lt; this.maxSeats
   ) {
     this.selected.push(index);
   }
@@ -125,60 +197,85 @@ this.grid = Array.from({ length: LAYOUT.rows }, () =&gt;
         </figure>
         <figure class="code-figure">
           <figcaption><span>2</span> Confirming a booking</figcaption>
-          <pre class="code-card"><code>const record = {
+          <pre class="code-card"><code>const booking = {
   id: makeBookingId(),
-  name: cleanName(input.value),
-  seats: chosen.map(indexToCell)
+  screeningId,
+  name: cleanName(name),
+  seats: chosen,       <span class="code-comment">// [row, col] pairs</span>
+  status: 'confirmed'
 };
 
-<span class="code-comment">// reservations is append-only here</span>
-const next = latest.concat([record]);
-saveReservations(next);
-this.setReservations(next);</code></pre>
+const bookings = listBookings();
+bookings.push(booking); <span class="code-comment">// insertion</span>
+writeJSON(KEYS.bookings, bookings);</code></pre>
         </figure>
         <figure class="code-figure">
-          <figcaption><span>3</span> Cancelling a ticket</figcaption>
-          <pre class="code-card"><code>const remaining = records
-  .filter(record =&gt; record.id !== id);
-
-saveReservations(remaining);
-store.setReservations(remaining);
-<span class="code-comment">// sync() frees the seats again</span></code></pre>
-        </figure>
-        <figure class="code-figure">
-          <figcaption><span>4</span> Auto-pick</figcaption>
-          <pre class="code-card"><code>const runs = []; <span class="code-comment">// runs of free seats</span>
-<span class="code-comment">// …collect, score by centre of room…</span>
-const best = scored[0].run;
-const offset = Math.floor(
-  (best.length - size) / 2
+          <figcaption><span>3</span> Availability re-check</figcaption>
+          <pre class="code-card"><code><span class="code-comment">// Never trust the seat map on screen</span>
+const occupied = bookedIndexesFor(screeningId);
+const clash = seats.some(([row, col]) =&gt;
+  occupied.includes(
+    cellToIndex(row, col, venue.cols)
+  )
 );
-return best.slice(offset, offset + size);</code></pre>
+if (clash) return { ok: false, reason: 'taken' };</code></pre>
+        </figure>
+        <figure class="code-figure">
+          <figcaption><span>4</span> Cancelling a ticket</figcaption>
+          <pre class="code-card"><code>const updated = bookings.map(booking =&gt;
+  booking.id === id
+    ? { ...booking, status: 'cancelled' }
+    : booking
+);
+
+writeJSON(KEYS.bookings, updated);
+<span class="code-comment">// its seats stop counting as booked</span></code></pre>
         </figure>
       </div>
     </section>
 
     <section class="content-section" aria-labelledby="console-title">
-      <h2 id="console-title">Try it yourself</h2>
-      <p class="prose">Open the booking page, then the browser console. The model is exposed for the presentation:</p>
-      <pre class="code-card code-wide"><code>seatWise.store.grid        <span class="code-comment">// the 6 × 8 array</span>
-seatWise.store.flat        <span class="code-comment">// 48-element view</span>
-seatWise.store.selected    <span class="code-comment">// array of seat indexes</span>
-seatWise.store.stats()     <span class="code-comment">// { total, available, booked, selected, totalPrice }</span>
-seatWise.store.bestBlock(2) <span class="code-comment">// indexes of the best pair</span></code></pre>
-      <p class="prose">Select seats on the map and call <code>seatWise.store.grid</code> again — the same array the inspector draws is the one printed in the console.</p>
-      <a class="secondary-button" href="booking.html">Open the booking page <span aria-hidden="true">↘</span></a>
+      <h2 id="console-title">5. Try it yourself</h2>
+      <p class="prose">Open the booking page and then the browser console. The model is exposed for the presentation:</p>
+      <pre class="code-card code-wide"><code>seatWise.store.grid          <span class="code-comment">// the 2D seat array</span>
+seatWise.store.flat          <span class="code-comment">// flat view of every cell</span>
+seatWise.store.selected      <span class="code-comment">// array of seat indexes</span>
+seatWise.store.stats()       <span class="code-comment">// { total, available, booked, selected, totalPrice }</span>
+seatWise.store.bestBlock(2)  <span class="code-comment">// indexes of the best pair</span></code></pre>
+      <p class="prose">On this page, <code>seatWise.movies</code> is the live movie array and <code>seatWise.stats</code> is the catalogue summary. Select a seat on the booking page and reload this page — the snapshot is read from the same stored records.</p>
+      <div class="button-row">
+        <a class="secondary-button" href="booking.html">Open the booking page <span aria-hidden="true">↘</span></a>
+        <a class="secondary-button" href="movies.html">Open the catalogue <span aria-hidden="true">↘</span></a>
+      </div>
     </section>
   </main>
 
   <footer class="page-width site-footer">
-    <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="booking.html">Book seats</a>
-      <a href="tickets.html">My tickets</a>
-      <a href="arrays.html">How it works</a>
-    </nav>
-    <span>Class project · arrays in action</span>
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

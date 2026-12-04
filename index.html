@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142522">
-  <meta name="description" content="SeatWise Campus — campus movie night seat reservations. An array-powered demo project for a data structures presentation.">
+  <meta name="description" content="SeatWise Campus — find your movie, claim your seat at the campus cinema. Screenings, digital tickets and a seat map built on arrays.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>SeatWise Campus · Movie night</title>
+  <title>SeatWise Campus · Find your movie, claim your seat</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,119 +34,155 @@
       <span class="menu-lines" aria-hidden="true"></span>Menu
     </button>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-      <a class="nav-item" href="index.html" aria-current="page">Home</a>
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="movies.html">Movies</a>
       <a class="nav-item" href="booking.html">Book seats</a>
       <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
       <a class="nav-item" href="arrays.html">The array</a>
+      <a class="nav-item" href="admin.html" data-admin-only hidden>Admin</a>
     </nav>
-    <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+    <div class="header-tail">
+      <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+      <span data-account-slot></span>
+    </div>
   </header>
 
   <main class="page-width" id="main">
-    <section class="event-hero home-hero" aria-labelledby="event-title">
+    <section class="event-hero home-hero" aria-labelledby="hero-heading">
       <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow">Campus Film Club · Vol. 04</p>
-        <h1 id="event-title">Campus<br>Movie Night.</h1>
-        <p class="hero-description">Good films, fresh popcorn, and your favourite people. Join the Campus Film Club for an evening on the big screen.</p>
+        <p class="eyebrow hero-eyebrow">Campus Film Club · Season 04</p>
+        <h1 id="hero-heading">Find your movie.<br>Claim your seat.</h1>
+        <p class="hero-description">Ten films, three rooms and one two-dimensional array. Reserve your place for the next Campus Film Club screening, collect a digital ticket and pay at the door.</p>
         <div class="hero-actions">
-          <a class="hero-button" href="booking.html">Choose your seats <span aria-hidden="true">↘</span></a>
-          <a class="hero-ghost" href="arrays.html">How the seats work</a>
+          <a class="hero-button" id="hero-book" href="booking.html">Reserve a seat <span aria-hidden="true">↘</span></a>
+          <a class="hero-ghost" id="hero-details" href="movies.html">See film details</a>
         </div>
         <div class="event-details">
           <span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16"/></svg>
-            Fri, 20 Nov 2026
-          </span>
-          <span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            6:30 PM
+            <span id="hero-when">Next screening</span>
           </span>
           <span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>
-            Auditorium 900
+            <span id="glance-where">Auditorium 900</span>
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M16 7v2m0 2v2m0 2v2m0 1v1"/></svg>
+            From <span id="glance-price">GH₵ 25</span>
           </span>
         </div>
       </div>
-      <div class="film-art cinema-art">
-        <svg class="cinema-illustration" viewBox="0 0 500 310" role="img" aria-label="Illustration of a striped popcorn bucket and two cinema tickets">
-          <g transform="rotate(16 347 175)">
-            <path d="M271 95h176v37a16 16 0 0 0 0 32v39H271v-39a16 16 0 0 0 0-32Z" fill="#839d81"/>
-            <path d="M277 115h176v37a16 16 0 0 0 0 32v39H277v-39a16 16 0 0 0 0-32Z" fill="#d4ef83"/>
-            <path d="M398 124v90" stroke="#29423a" stroke-width="2" stroke-dasharray="5 6"/>
-            <text x="301" y="155" fill="#142522" font-size="17" font-family="sans-serif" font-weight="700">ADMIT ONE</text>
-            <text x="301" y="183" fill="#29423a" font-size="12" font-family="sans-serif">CAMPUS FILM CLUB</text>
-            <path d="M301 197h58m-58 6h41" stroke="#29423a" stroke-width="3"/>
-          </g>
-          <g transform="rotate(-9 187 164)">
-            <g fill="#f3f4dd">
-              <circle cx="112" cy="109" r="24"/><circle cx="137" cy="87" r="26"/><circle cx="167" cy="96" r="29"/><circle cx="190" cy="73" r="25"/><circle cx="214" cy="90" r="28"/><circle cx="246" cy="96" r="23"/><circle cx="259" cy="116" r="23"/><circle cx="143" cy="121" r="26"/><circle cx="195" cy="120" r="37"/><circle cx="232" cy="123" r="28"/>
-            </g>
-            <g fill="#d8dfb2">
-              <circle cx="133" cy="99" r="8"/><circle cx="185" cy="81" r="7"/><circle cx="224" cy="107" r="9"/><circle cx="165" cy="120" r="7"/>
-            </g>
-            <path d="M96 130h177l-25 141H122Z" fill="#e7eecf"/>
-            <path d="m110 130 25 141h22l-13-141Zm63 0 3 141h23l4-141Zm65 0-16 141h24l25-141Z" fill="#7c997a"/>
-            <path d="M97 133h175" stroke="#d4ef83" stroke-width="9"/>
-            <ellipse cx="185" cy="202" rx="43" ry="32" fill="#142522"/>
-            <path d="m176 187 25 15-25 15Z" fill="#d4ef83"/>
-          </g>
-          <g fill="#f3f4dd">
-            <circle cx="85" cy="53" r="10"/><circle cx="96" cy="47" r="9"/><circle cx="102" cy="59" r="10"/><circle cx="301" cy="44" r="9"/><circle cx="311" cy="51" r="10"/>
-          </g>
-        </svg>
-        <div class="cinema-caption">The big screen. Your people.<span>Movie night by safful · 2026</span></div>
+
+      <div class="hero-feature">
+        <div class="feature-poster" id="hero-poster"></div>
+        <div class="feature-copy">
+          <p class="feature-label"><span class="live-dot"></span> Featured this week</p>
+          <h2 class="feature-title" id="hero-title">Dune: Part Two</h2>
+          <p class="feature-tagline" id="hero-tagline">Long live the fighters.</p>
+          <p class="feature-meta" id="hero-meta">2024 · Sci-Fi · PG-13</p>
+          <p class="feature-synopsis" id="hero-synopsis"></p>
+        </div>
       </div>
+    </section>
+
+    <section class="countdown-band" aria-label="Next screening countdown">
+      <div class="countdown" id="countdown"></div>
+      <a class="secondary-button" href="movies.html">All screenings <span aria-hidden="true">↘</span></a>
     </section>
 
     <section class="home-stats" aria-labelledby="glance-title">
       <div class="section-heading">
-        <h2 id="glance-title">Tonight at a glance.</h2>
-        <a class="section-link" href="booking.html">See the seat map ↘</a>
+        <h2 id="glance-title">Next at a glance.</h2>
+        <a class="section-link" href="booking.html">Open the seat map ↘</a>
       </div>
       <div class="info-grid">
         <article class="info-card">
           <span class="info-kicker">When</span>
-          <strong>Fri, 20 Nov</strong>
-          <p>Doors 6:00 PM · Film 6:30 PM</p>
+          <strong id="glance-when">Fri, 4 Dec</strong>
+          <p>Doors 30 minutes before the film</p>
         </article>
         <article class="info-card">
-          <span class="info-kicker">Where</span>
-          <strong>Auditorium 900</strong>
-          <p>Main campus, north wing</p>
+          <span class="info-kicker">Film</span>
+          <strong id="glance-film">Dune: Part Two</strong>
+          <p>Main hall · north wing</p>
         </article>
         <article class="info-card">
           <span class="info-kicker">Tickets</span>
-          <strong>GH₵ 25</strong>
+          <strong id="glance-price-card">GH₵ 25</strong>
           <p>General admission · pay at the door</p>
         </article>
         <article class="info-card is-live">
           <span class="info-kicker"><span class="live-dot"></span> Live</span>
           <strong><span id="home-available">40</span> seats free</strong>
-          <p>of 48 in the auditorium</p>
+          <p>of <span id="home-total">48</span> in the hall</p>
         </article>
       </div>
     </section>
 
-    <section class="steps-section" aria-labelledby="steps-title">
+    <section class="rail-section" aria-labelledby="now-title">
       <div class="section-heading">
-        <h2 id="steps-title">Three steps to movie night.</h2>
+        <div>
+          <p class="eyebrow">This week</p>
+          <h2 id="now-title">Now showing.</h2>
+        </div>
+        <a class="section-link" href="movies.html">Browse all movies ↘</a>
       </div>
-      <div class="steps">
-        <article class="step">
-          <span class="step-number" aria-hidden="true">1</span>
-          <h3>Pick your seats</h3>
-          <p>Six rows, eight seats, one aisle. Choose up to six together — every seat has the same great view.</p>
-        </article>
-        <article class="step">
-          <span class="step-number" aria-hidden="true">2</span>
-          <h3>Reserve in seconds</h3>
-          <p>Add the name for your ticket and get a booking reference. No account, no card, no queue.</p>
-        </article>
-        <article class="step">
-          <span class="step-number" aria-hidden="true">3</span>
-          <h3>Pay at the door</h3>
-          <p>Show your reference at the entrance from 6:00 PM. Bring your people and settle in.</p>
-        </article>
+      <div class="movie-rail" id="now-showing"></div>
+    </section>
+
+    <section class="rail-section" aria-labelledby="soon-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Save the date</p>
+          <h2 id="soon-title">Coming soon.</h2>
+        </div>
+        <a class="section-link" href="movies.html?sort=newest">Recently added ↘</a>
+      </div>
+      <div class="movie-rail" id="coming-soon"></div>
+    </section>
+
+    <section class="category-band" aria-labelledby="category-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">One array of genres</p>
+          <h2 id="category-title">Pick a mood.</h2>
+        </div>
+        <p class="section-note">Every count below is a <code>filter()</code> over the movie array.</p>
+      </div>
+      <div class="category-list" id="category-list"></div>
+    </section>
+
+    <section class="rail-section" aria-labelledby="recent-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Fresh in the catalogue</p>
+          <h2 id="recent-title">Recently added.</h2>
+        </div>
+      </div>
+      <div class="movie-rail" id="recently-added"></div>
+    </section>
+
+    <section class="rail-section" aria-labelledby="popular-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Most requested</p>
+          <h2 id="popular-title">Popular on campus.</h2>
+        </div>
+        <a class="section-link" href="movies.html?sort=rating">Top rated ↘</a>
+      </div>
+      <div class="movie-rail" id="popular"></div>
+    </section>
+
+    <section class="poll-section" aria-labelledby="poll-title">
+      <div class="poll-copy">
+        <p class="eyebrow">Student vote</p>
+        <h2 id="poll-title">What plays next?</h2>
+        <p>The film club picks the next screening from this poll. One vote per student account — voting again moves your vote to a new film.</p>
+        <a class="secondary-button" href="account.html">Sign in to vote <span aria-hidden="true">↘</span></a>
+        <p class="poll-note">Votes are stored per account in this browser, exactly like the rest of the demo data.</p>
+      </div>
+      <div class="poll-board">
+        <div class="poll-list" id="poll-list"></div>
       </div>
     </section>
 
@@ -154,7 +190,7 @@
       <div>
         <p class="eyebrow">Under the hood</p>
         <h2 id="teaser-title">48 seats. One array.</h2>
-        <p>The whole auditorium lives in a 6 × 8 two-dimensional array. Bookings, selection, availability and pricing are all array methods — see every step in the walkthrough.</p>
+        <p>The auditorium is a 6 × 8 two-dimensional array, the selection is a one-dimensional array of indexes, and every booking is an object in an array of records. The walkthrough shows each operation in the code that actually runs.</p>
         <a class="secondary-button" href="arrays.html">Open the array walkthrough <span aria-hidden="true">↘</span></a>
       </div>
       <pre class="code-card"><code><span class="code-comment">// 6 rows, each an array of 8 seats</span>
@@ -170,27 +206,68 @@ const available = grid
   .length;</code></pre>
     </section>
 
+    <section class="steps-section" aria-labelledby="steps-title">
+      <div class="section-heading">
+        <h2 id="steps-title">Three steps to movie night.</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-number" aria-hidden="true">1</span>
+          <h3>Pick a screening</h3>
+          <p>Search the catalogue, filter by genre and open the film you want. Each film can play more than once, in more than one room.</p>
+        </article>
+        <article class="step">
+          <span class="step-number" aria-hidden="true">2</span>
+          <h3>Claim your seats</h3>
+          <p>Up to six seats on the live map. Booked seats are blocked, and the same seat can never be sold twice for one screening.</p>
+        </article>
+        <article class="step">
+          <span class="step-number" aria-hidden="true">3</span>
+          <h3>Show your ticket</h3>
+          <p>Every booking gets a reference. Show it at the door from half an hour before the film — no payment has been taken online.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="good-to-know" aria-labelledby="know-title">
       <h2 id="know-title">Before the lights go down.</h2>
       <div>
         <h3>Come a little early.</h3>
-        <p>Doors open at 6:00 PM. Bring your booking reference and settle in before the film starts at 6:30.</p>
+        <p>Doors open thirty minutes before each screening. Bring your booking reference and settle in.</p>
       </div>
       <div>
         <h3>Bring your people.</h3>
-        <p>Book up to six seats together. All tickets are GH₵ 25, with payment at the door and no booking fee.</p>
+        <p>Book up to six seats together. Every ticket is GH₵ 25, paid at the door with no booking fee.</p>
       </div>
     </section>
   </main>
 
   <footer class="page-width site-footer">
-    <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="booking.html">Book seats</a>
-      <a href="tickets.html">My tickets</a>
-      <a href="arrays.html">How it works</a>
-    </nav>
-    <span>Class project · arrays in action</span>
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+        <p>Find your movie. Claim your seat.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="movies.html">Movies</a>
+        <a href="booking.html">Book seats</a>
+        <a href="tickets.html">My tickets</a>
+        <a href="account.html">Account</a>
+        <a href="arrays.html">How it works</a>
+      </nav>
+      <div class="footer-contact">
+        <p><a href="mailto:filmclub@campus.edu.gh">filmclub@campus.edu.gh</a></p>
+        <p>Auditorium 900 · main campus, north wing</p>
+        <p class="footer-social">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Class project · arrays in action</span>
+      <span>© 2026 SeatWise Campus</span>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
