@@ -428,6 +428,7 @@ export function findBooking(reference) {
  * server-side check that a storage-only build can do.
  */
 export function createBooking({ screeningId, seats, name, email = '', userId = '' }) {
+  if (!userId) return { ok: false, reason: 'auth' };
   const screening = getScreening(screeningId);
   if (!screening) return { ok: false, reason: 'missing-screening' };
 

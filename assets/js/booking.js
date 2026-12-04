@@ -54,6 +54,10 @@ const screening = (requestedId && getScreening(requestedId)) || nextUpcoming;
 if (!screening) {
   $('booking-layout').hidden = true;
   $('booking-closed').hidden = false;
+} else if (!currentUser()) {
+  $('booking-layout').hidden = true;
+  const auth = $('booking-auth');
+  if (auth) auth.hidden = false;
 } else {
   start();
 }
