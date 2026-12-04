@@ -3057,3 +3057,154 @@ footer {
   .event-hero { min-height: 460px; }
   .hero-copy h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); }
 }
+
+/* ==========================================================================
+   Dark / light theme support
+   ========================================================================== */
+
+:root[data-theme='dark'] {
+  --ink: #e8efe9;
+  --ink-deep: #07100d;
+  --muted: #9aa8a1;
+  --paper: #0f1a16;
+  --white: #16221e;
+  --surface: #16221e;
+  --accent: #cfe87a;
+  --accent-deep: #a8d04a;
+  --booked: #1f2d28;
+  --line: #24342e;
+  --danger: #c45a4a;
+}
+
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(207, 232, 122, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(154, 116, 64, 0.10), transparent 60%),
+    var(--paper);
+}
+
+html[data-theme='dark'] .site-header {
+  background: rgba(15, 26, 22, 0.82);
+  border-bottom-color: rgba(36, 52, 46, 0.6);
+}
+
+html[data-theme='dark'] .nav-item[aria-current='page'] {
+  background: var(--accent);
+  color: var(--ink-deep);
+}
+
+html[data-theme='dark'] .event-hero {
+  background:
+    radial-gradient(110% 90% at 0% 0%, rgba(207, 232, 122, 0.10) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(154, 116, 64, 0.14) 0%, transparent 60%),
+    linear-gradient(135deg, #07100d 0%, #0f1a16 55%, #16221e 100%);
+}
+
+html[data-theme='dark'] .poster { box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+
+html[data-theme='dark'] .countdown-band,
+html[data-theme='dark'] .ticket-card {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--paper) 100%);
+}
+
+/* theme toggle button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 30px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  transition: background 0.2s var(--ease, ease), transform 0.2s var(--ease, ease);
+}
+.theme-toggle:hover { transform: translateY(-1px); }
+.theme-toggle svg { width: 16px; height: 16px; }
+
+/* ==========================================================================
+   Dramatic movie catalogue hero (inspired by "That's Wine!")
+   ========================================================================== */
+.movie-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  margin-bottom: 28px;
+  min-height: 460px;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+}
+.movie-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  background: url('../img/dune-2.jpeg') center/cover no-repeat;
+  filter: blur(3px) brightness(0.42) saturate(1.1);
+  transform: scale(1.08);
+  z-index: 0;
+}
+.movie-hero-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 16, 13, 0.30) 0%, rgba(7, 16, 13, 0.88) 100%),
+    radial-gradient(80% 60% at 80% 20%, rgba(207, 232, 122, 0.18), transparent 60%);
+}
+.movie-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 56px 44px;
+  color: #f4efe4;
+  max-width: 760px;
+}
+.movie-hero .eyebrow {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+.movie-hero h1 {
+  margin: 0 0 16px;
+  font-family: var(--font-display, 'Manrope', sans-serif);
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+.movie-hero h1 span { color: var(--accent); }
+.movie-hero-lede {
+  margin: 0 0 24px;
+  max-width: 560px;
+  color: rgba(244, 239, 228, 0.86);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.highlights-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 0 0 28px;
+}
+.highlight { display: flex; flex-direction: column; gap: 2px; }
+.highlight strong {
+  font-family: var(--font-display, 'Manrope', sans-serif);
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+.highlight span {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(244, 239, 228, 0.72);
+}
+.movie-hero .primary-link {
+  background: var(--accent);
+  color: var(--ink-deep);
+}
+.catalogue-head { margin-bottom: 18px; }

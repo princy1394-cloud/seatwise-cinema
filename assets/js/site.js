@@ -32,6 +32,34 @@ if (menuButton && nav) {
   });
 }
 
+/** Dark / light theme toggle. */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('seatwise.theme', theme); } catch (e) {}
+  document.querySelectorAll('.theme-toggle').forEach(btn => {
+    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.innerHTML = theme === 'dark'
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg><span>Light</span>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg><span>Dark</span>';
+  });
+}
+
+function initThemeToggle() {
+  const slot = document.querySelector('[data-account-slot]');
+  if (!slot || !slot.parentElement) return;
+  // avoid duplicates
+  if (slot.parentElement.querySelector('.theme-toggle')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'theme-toggle';
+  btn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+  slot.parentElement.appendChild(btn);
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+}
+
 /** Mark the current page in the navigation. */
 function markCurrentPage() {
   if (!nav) return;
@@ -81,6 +109,7 @@ function refreshBadge() {
 markCurrentPage();
 paintAccount();
 refreshBadge();
+initThemeToggle();
 
 window.addEventListener('seatwise:change', () => {
   paintAccount();
