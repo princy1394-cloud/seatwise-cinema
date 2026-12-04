@@ -67,7 +67,10 @@
           <label for="login-email">Email</label>
           <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@campus.edu.gh">
           <label for="login-password">Password</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <div class="password-field">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8">
+            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-target="login-password">👁</button>
+          </div>
           <p class="field-error" id="login-error" role="alert" hidden></p>
           <button class="primary-button" id="login-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
           <p class="form-hint">Demo administrator: <code>admin@campus.edu.gh</code> / <code>Admin@2026</code></p>
@@ -89,7 +92,10 @@
             </div>
           </div>
           <label for="register-password">Password</label>
-          <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint">
+          <div class="password-field">
+            <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint">
+            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-target="register-password">👁</button>
+          </div>
           <p class="form-hint" id="password-hint">At least 8 characters, with one letter and one number.</p>
           <p class="field-error" id="register-error" role="alert" hidden></p>
           <button class="primary-button" id="register-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
