@@ -2843,3 +2843,217 @@ dialog p {
 }
 
 .footer-credit { color: var(--muted); }
+/* ==========================================================================
+   Premium cinematic layer — green & cream identity, restrained bronze accent
+   ========================================================================== */
+
+:root {
+  --forest: #142522;
+  --forest-2: #1f3a33;
+  --cream: #f7f8f4;
+  --ivory: #fbfaf6;
+  --bronze: #9a7440;
+  --bronze-soft: #c9a87a;
+  --shadow-soft: 0 18px 46px rgba(20, 37, 34, 0.12);
+  --shadow-deep: 0 30px 70px rgba(20, 37, 34, 0.22);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- global polish ---------- */
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(212, 239, 131, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(154, 116, 64, 0.08), transparent 60%),
+    var(--paper);
+}
+h1, h2, h3 { letter-spacing: -0.03em; }
+p { color: var(--ink); }
+
+/* ---------- header / nav ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(247, 248, 244, 0.82);
+  border-bottom: 1px solid rgba(219, 226, 216, 0.6);
+  padding-inline: 24px;
+}
+.brand > svg { box-shadow: 0 6px 18px rgba(20, 37, 34, 0.25); }
+.nav-item {
+  transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.nav-item:hover { transform: translateY(-1px); }
+.nav-item[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 6px 16px rgba(20, 37, 34, 0.22);
+}
+
+/* ---------- hero ---------- */
+.event-hero {
+  position: relative;
+  min-height: 520px;
+  background:
+    radial-gradient(110% 90% at 0% 0%, rgba(212, 239, 131, 0.16) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(154, 116, 64, 0.18) 0%, transparent 60%),
+    linear-gradient(135deg, #142522 0%, #1f3a33 55%, #2a4a40 100%);
+  color: var(--paper);
+  box-shadow: var(--shadow-deep);
+  border: 1px solid rgba(212, 239, 131, 0.12);
+}
+.event-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20,37,34,0.0) 0%, rgba(20,37,34,0.35) 100%);
+  pointer-events: none;
+}
+.hero-copy h1 {
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+.hero-description { color: rgba(247,248,244,0.82); max-width: 52ch; }
+.hero-eyebrow {
+  color: var(--bronze-soft);
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 11px;
+}
+.hero-button {
+  background: linear-gradient(135deg, var(--accent) 0%, #b8d95a 100%);
+  color: var(--ink);
+  box-shadow: 0 10px 28px rgba(212, 239, 131, 0.35);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+.hero-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(212, 239, 131, 0.45);
+}
+.hero-ghost {
+  border: 1px solid rgba(247,248,244,0.35);
+  color: var(--paper);
+  transition: background 0.22s var(--ease), border-color 0.22s var(--ease);
+}
+.hero-ghost:hover {
+  background: rgba(247,248,244,0.12);
+  border-color: rgba(247,248,244,0.6);
+}
+
+/* featured poster */
+.hero-feature {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(212, 239, 131, 0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+.feature-poster {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+.feature-title { font-weight: 800; letter-spacing: -0.03em; }
+.feature-label { color: var(--bronze-soft); }
+
+/* ---------- countdown band ---------- */
+.countdown-band {
+  border: 1px solid rgba(219,226,216,0.8);
+  background: linear-gradient(180deg, var(--ivory) 0%, var(--paper) 100%);
+  box-shadow: var(--shadow-soft);
+}
+.countdown-cell strong { color: var(--forest); }
+
+/* ---------- cards / sections ---------- */
+.info-card, .movie-card, .ticket-card, .admin-card {
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+}
+.info-card:hover, .movie-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.section-heading h2 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- posters ---------- */
+.poster {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(20,37,34,0.18);
+}
+.poster.is-photo .poster-img {
+  transition: transform 0.6s var(--ease);
+}
+.poster.is-photo:hover .poster-img,
+.movie-card-link:hover .poster-img,
+.movie-card-link:focus-visible .poster-img { transform: scale(1.06); }
+.movie-card-link {
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+}
+.movie-card-link:hover, .movie-card-link:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-deep);
+}
+
+/* ---------- buttons ---------- */
+.secondary-button, .ghost-button {
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.secondary-button:hover, .ghost-button:hover { transform: translateY(-1px); }
+
+/* ---------- ticket pass ---------- */
+.ticket-card {
+  position: relative;
+  border: 1px solid rgba(219,226,216,0.9);
+  background: linear-gradient(180deg, var(--ivory) 0%, var(--paper) 100%);
+  box-shadow: var(--shadow-soft);
+}
+.ticket-card::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 16px);
+  opacity: 0.7;
+}
+
+/* ---------- arrays page ---------- */
+.array-demo, .code-block, pre {
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+pre code { line-height: 1.6; }
+
+/* ---------- entrance animations ---------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main > section, main > article, .page-width > section {
+  animation: fadeUp 0.7s var(--ease) both;
+}
+main > section:nth-child(2) { animation-delay: 0.06s; }
+main > section:nth-child(3) { animation-delay: 0.12s; }
+main > section:nth-child(4) { animation-delay: 0.18s; }
+main > section:nth-child(5) { animation-delay: 0.24s; }
+
+/* ---------- footer ---------- */
+footer {
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--paper) 0%, var(--surface) 100%);
+}
+.footer-credit { color: var(--bronze); }
+
+/* ---------- responsive polish ---------- */
+@media (max-width: 900px) {
+  .event-hero { min-height: 460px; }
+  .hero-copy h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+}

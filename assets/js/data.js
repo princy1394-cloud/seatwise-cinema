@@ -428,6 +428,6 @@ export const money = amount => `${CURRENCY} ${amount}`;
 export const seedMovie = id => MOVIES.find(movie => movie.id === id) || null;
 export const seedScreening = id => SCREENINGS.find(item => item.id === id) || null;
 
-export const STORAGE_KEY = 'seatwise.campus.v3';
+export const STORAGE_KEY = 'seatwise.campus.v5';
 export const MAX_RESERVATIONS = 60;
 export const NAME_MAX = 60;
