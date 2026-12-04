@@ -60,7 +60,7 @@ export const VENUES = Object.freeze([
     rows: 6,
     cols: 8,
     aisleAfter: 4,
-    seeded: true
+    seeded: false
   },
   {
     id: 'lt-b',
@@ -428,6 +428,6 @@ export const money = amount => `${CURRENCY} ${amount}`;
 export const seedMovie = id => MOVIES.find(movie => movie.id === id) || null;
 export const seedScreening = id => SCREENINGS.find(item => item.id === id) || null;
 
-export const STORAGE_KEY = 'seatwise.campus.v5';
+export const STORAGE_KEY = 'seatwise.campus.v6';
 export const MAX_RESERVATIONS = 60;
 export const NAME_MAX = 60;

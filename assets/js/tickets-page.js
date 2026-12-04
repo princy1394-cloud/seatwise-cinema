@@ -26,7 +26,7 @@ function mine() {
   const user = currentUser();
   const all = listBookings();
   if (!user) return all;
-  return all.filter(booking => !booking.userId || booking.userId === user.id);
+  return all.filter(booking => booking.userId === user.id);
 }
 
 function render() {

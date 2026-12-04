@@ -177,7 +177,7 @@ function paint() {
 
 function paintStats(user) {
   const bookings = listBookings().filter(
-    booking => booking.status === 'confirmed' && (!booking.userId || booking.userId === user.id)
+    booking => booking.status === 'confirmed' && booking.userId === user.id
   );
   const seats = bookings.reduce((sum, booking) => sum + booking.seats.length, 0);
   const favourites = listFavourites(user.id);
@@ -214,7 +214,7 @@ function paintBookings(user) {
   const list = $('account-bookings');
   if (!list) return;
   const bookings = listBookings().filter(
-    booking => !booking.userId || booking.userId === user.id
+    booking => booking.userId === user.id
   );
   list.replaceChildren();
 
