@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="Choose your seats for Campus Movie Night at Auditorium 900 — an interactive seat reservation demo built on arrays.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Book seats · SeatWise Campus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/booking.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#seat-map">Skip to seat selection</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="index.html" aria-label="SeatWise Campus home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9v15h16V9M8 20v11h24V20M12 31v5m16-5v5"/></svg>
+      <span>SeatWise<small>Campus</small></span>
+    </a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+      <span class="menu-lines" aria-hidden="true"></span>Menu
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="booking.html" aria-current="page">Book seats</a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="arrays.html">The array</a>
+    </nav>
+    <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+  </header>
+
+  <main class="page-width" id="main">
+    <div class="page-head booking-head">
+      <div>
+        <p class="page-kicker">Campus Film Club · Fri, 20 Nov 2026</p>
+        <h1>Pick your seats.</h1>
+        <p>Front-row wonder or back-row comfort. Choose up to six seats and pay at the door.</p>
+      </div>
+      <div class="availability">
+        <span class="live-dot"></span>
+        <strong id="available-count">40</strong> of 48 seats available
+      </div>
+    </div>
+
+    <div class="booking-layout">
+      <section class="seat-panel" id="seat-map" aria-labelledby="seat-map-title">
+        <h2 class="visually-hidden" id="seat-map-title">Choose seats</h2>
+        <div class="seat-toolbar">
+          <div class="legend">
+            <span><i class="legend-available"></i>Available</span>
+            <span><i class="legend-selected"></i>Selected</span>
+            <span><i class="legend-booked"></i>Booked</span>
+          </div>
+          <div class="seat-actions">
+            <button class="text-button" id="auto-pick" type="button">Auto-pick best seats</button>
+            <button class="text-button" id="clear-selection" type="button" disabled>Clear selection</button>
+          </div>
+        </div>
+
+        <div class="screen"><span>The big screen</span></div>
+
+        <div class="seating-wrapper">
+          <div class="column-labels" aria-hidden="true">
+            <span></span><span>1</span><span>2</span><span>3</span><span>4</span><span class="aisle"></span><span>5</span><span>6</span><span>7</span><span>8</span><span></span>
+          </div>
+          <div id="seats" class="seats"></div>
+        </div>
+
+        <template id="seat-icon-template">
+          <svg viewBox="0 0 42 40" aria-hidden="true" focusable="false">
+            <rect x="7" y="3" width="28" height="24" rx="6"></rect>
+            <path d="M4 17h3v10h28V17h3v17H4Z" stroke-linejoin="round"></path>
+            <path d="M9 34v3m24-3v3" fill="none"></path>
+          </svg>
+        </template>
+
+        <p class="map-help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-11v1"/></svg>
+          Every seat, the same great view. Choose up to 6 seats.
+        </p>
+        <div class="map-bottom">
+          <span>6 rows · 8 seats per row</span>
+          <span>General admission <strong>GH₵ 25 / seat</strong></span>
+        </div>
+        <noscript><p class="notice">Enable JavaScript to select seats and make a reservation.</p></noscript>
+      </section>
+
+      <aside class="ticket-panel" aria-labelledby="ticket-heading">
+        <div class="ticket-heading">
+          <h2 id="ticket-heading">Your night out</h2>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M16 7v2m0 2v2m0 2v2m0 1v1"/></svg>
+        </div>
+
+        <div class="film-summary">
+          <div class="mini-poster cinema-mini" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3ZM3 8h3m-3 8h3m12-8h3m-3 8h3"/></svg>
+          </div>
+          <div>
+            <h3>Campus Movie Night</h3>
+            <p>Campus Film Club</p>
+            <span>20 Nov · 6:30 PM</span>
+          </div>
+        </div>
+
+        <div class="selected-heading">
+          <span>Your seats</span>
+          <span id="selection-count">0 selected</span>
+        </div>
+        <div id="selected-seats" class="selected-seats">
+          <p class="empty-selection">A great night starts with a seat.<br>Pick yours from the map.</p>
+        </div>
+
+        <div class="price-line"><span>Tickets <span id="quantity-label">× 0</span></span><span id="subtotal">GH₵ 0</span></div>
+        <div class="price-line"><span>Booking fee</span><span>On us</span></div>
+        <div class="total-line"><strong>Total</strong><strong id="total">GH₵ 0<span>.00</span></strong></div>
+
+        <form id="booking-form" novalidate>
+          <label for="guest-name">Name on your ticket</label>
+          <input id="guest-name" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="60" required aria-describedby="name-error">
+          <p class="field-error" id="name-error" role="alert" hidden></p>
+          <button class="primary-button" id="reserve-button" type="submit" disabled>Select seats to continue <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <p class="reservation-note">Reserve now. Pay at the door.</p>
+        <div class="ticket-bottom">
+          <span>Made for campus memories.</span>
+          <svg viewBox="0 0 100 22" aria-hidden="true"><path d="M1 0v22m4-22v22m5-22v22m3-22v22m7-22v22m4-22v22m3-22v22m8-22v22m3-22v22m5-22v22m8-22v22m3-22v22m4-22v22m6-22v22m4-22v22m3-22v22m6-22v22m3-22v22m7-22v22m4-22v22"/></svg>
+        </div>
+      </aside>
+    </div>
+
+    <section class="array-section" id="arrays" aria-labelledby="arrays-title">
+      <div class="array-intro">
+        <div class="array-symbol" aria-hidden="true">[]</div>
+        <div class="array-intro-copy">
+          <p class="eyebrow">Under the hood</p>
+          <h2 id="arrays-title">The whole auditorium is one array.</h2>
+          <p>Every seat is an element in a 6 × 8 two-dimensional array. Selection is an array of indexes, tickets are an array of records, and the total is a single <code>reduce()</code>.</p>
+        </div>
+        <a class="secondary-button" href="arrays.html">Full walkthrough <span aria-hidden="true">↘</span></a>
+      </div>
+
+      <div class="array-content">
+        <div class="array-inspector">
+          <h3>Live array inspector</h3>
+          <p class="array-hint">Each cell is one element of <code>grid.flat()</code>, in reading order. Pick seats and watch the values change.</p>
+          <dl class="array-stats">
+            <div><dt>Elements</dt><dd id="lab-elements">48</dd></div>
+            <div><dt>Available</dt><dd id="lab-available">40</dd></div>
+            <div><dt>Booked</dt><dd id="lab-booked">8</dd></div>
+            <div><dt>Selected</dt><dd id="lab-selected">0</dd></div>
+            <div><dt>Booking total</dt><dd id="lab-total">GH₵ 0</dd></div>
+          </dl>
+          <p class="array-first"><code>grid.flat().findIndex(s =&gt; s !== 2)</code> → <strong id="lab-first">index 0 → A1</strong></p>
+          <div class="array-strip" id="array-strip" aria-hidden="true"></div>
+          <p class="array-legend"><span data-state="0">0 available</span><span data-state="1">1 selected</span><span data-state="2">2 booked</span></p>
+        </div>
+
+        <div class="array-code">
+          <h3>The operations in play</h3>
+          <ul class="array-list">
+            <li><code>Array.from()</code> builds the six rows, each row an array of eight seats.</li>
+            <li><code>flatMap()</code> + <code>forEach()</code> turn saved tickets into booked cells.</li>
+            <li><code>includes()</code>, <code>filter()</code> and <code>push()</code> add or remove a selected seat.</li>
+            <li><code>flat()</code> + <code>filter()</code> count the seats still available.</li>
+            <li><code>reduce()</code> adds the price, <code>map()</code> turns indexes into labels.</li>
+            <li><code>sort()</code> orders the selection, <code>slice()</code> copies the best available block.</li>
+          </ul>
+          <pre class="code-card"><code><span class="code-comment">// The whole seat map: 6 arrays inside 1 array</span>
+const grid = Array.from({ length: 6 }, () =&gt; new Array(8).fill(0));
+
+<span class="code-comment">// Tickets are an array too — flatten them into the grid</span>
+reservations
+  .flatMap(ticket =&gt; ticket.seats)
+  .forEach(([row, col]) =&gt; { grid[row][col] = 2; });
+
+<span class="code-comment">// A click adds or removes one index in `selected`</span>
+if (selected.includes(index)) {
+  selected = selected.filter(i =&gt; i !== index);
+} else if (selected.length &lt; 6) {
+  selected.push(index);
+}
+
+<span class="code-comment">// Availability, labels and the total: pure array methods</span>
+const available = grid.flat().filter(s =&gt; s !== 2).length;
+const total = selected.reduce(sum =&gt; sum + 25, 0);
+const labels = selected.sort((a, b) =&gt; a - b).map(toLabel);</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-width site-footer">
+    <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="booking.html">Book seats</a>
+      <a href="tickets.html">My tickets</a>
+      <a href="arrays.html">How it works</a>
+    </nav>
+    <span>Class project · arrays in action</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="ticket-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" id="close-dialog" type="button" aria-label="Close tickets">×</button>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

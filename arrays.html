@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142522">
+  <meta name="description" content="How SeatWise Campus models a 6 × 8 auditorium, a selection and a set of tickets with JavaScript arrays.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>How the seat array works · SeatWise Campus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142522'/%3E%3Cpath d='M12 10v13h16V10M9 19v11h22V19M13 30v4m14-4v4' fill='none' stroke='%23d4ef83' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/arrays-page.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="index.html" aria-label="SeatWise Campus home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9v15h16V9M8 20v11h24V20M12 31v5m16-5v5"/></svg>
+      <span>SeatWise<small>Campus</small></span>
+    </a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+      <span class="menu-lines" aria-hidden="true"></span>Menu
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="index.html">Home</a>
+      <a class="nav-item" href="booking.html">Book seats</a>
+      <a class="nav-item" href="tickets.html">My tickets <span class="nav-badge" data-ticket-count>0</span></a>
+      <a class="nav-item" href="arrays.html" aria-current="page">The array</a>
+    </nav>
+    <span class="header-note"><span class="live-dot"></span>Good nights. Better company.</span>
+  </header>
+
+  <main class="page-width" id="main">
+    <div class="page-head">
+      <div>
+        <p class="page-kicker">Data structures · arrays</p>
+        <h1>48 seats, one array.</h1>
+        <p>How a whole auditorium, a live selection and a pile of tickets fit into plain JavaScript arrays — no database, no framework.</p>
+      </div>
+      <a class="primary-link" href="booking.html">Try it on the seat map <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <section class="content-section" aria-labelledby="model-title">
+      <h2 id="model-title">The data model</h2>
+      <p class="prose">The room is a <strong>two-dimensional array</strong>: six rows, each an array of eight numbers. A cell is <code>0</code> when the seat is available, <code>1</code> when it is selected and <code>2</code> when it is booked. The snapshot below is read from the same browser storage used by the booking page.</p>
+
+      <div class="array-explainer">
+        <div class="grid-diagram-panel">
+          <div class="grid-diagram" id="grid-diagram" aria-hidden="true"></div>
+          <p class="array-legend"><span data-state="0">0 available</span><span data-state="2">2 booked</span></p>
+        </div>
+        <div class="array-snapshot">
+          <dl class="array-stats">
+            <div><dt>Elements</dt><dd id="lab-elements">48</dd></div>
+            <div><dt>Available</dt><dd id="lab-available">40</dd></div>
+            <div><dt>Booked</dt><dd id="lab-booked">8</dd></div>
+            <div><dt>Selected</dt><dd id="lab-selected">0</dd></div>
+            <div><dt>Booking total</dt><dd id="lab-total">GH₵ 0</dd></div>
+          </dl>
+          <p class="array-first"><code>grid.flat().findIndex(s =&gt; s !== 2)</code> → <strong id="lab-first">index 0 → A1</strong></p>
+          <div class="array-strip" id="array-strip" aria-hidden="true"></div>
+          <p class="array-first">Flat view: the same 48 cells in reading order, row by row.</p>
+        </div>
+      </div>
+
+      <pre class="code-card code-wide"><code><span class="code-comment">// data.js — the shape of the room</span>
+export const LAYOUT = Object.freeze({ rows: 6, cols: 8 });
+
+<span class="code-comment">// store.js — build and fill the grid</span>
+this.grid = Array.from({ length: LAYOUT.rows }, () =&gt;
+  new Array(LAYOUT.cols).fill(0)
+);</code></pre>
+    </section>
+
+    <section class="content-section" aria-labelledby="methods-title">
+      <h2 id="methods-title">Every array operation in the project</h2>
+      <div class="table-wrap">
+        <table class="method-table">
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">What it does here</th><th scope="col">Where</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Array.from()</code></td><td>Builds the six row arrays that make up the room.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>fill()</code></td><td>Seeds every seat in a row as available (<code>0</code>).</td><td><code>store.js</code></td></tr>
+            <tr><td><code>flat()</code></td><td>Turns the 6 × 8 grid into one list of 48 values for counting.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>flatMap()</code></td><td>Flattens saved tickets into their <code>[row, col]</code> seat pairs.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>forEach()</code></td><td>Writes booked and selected state back into the grid.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>filter()</code></td><td>Drops booked seats from a selection and counts what is left.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>includes()</code></td><td>Checks whether a seat index is already selected.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>push()</code> / <code>splice</code></td><td>Adds a seat to the selection; records are removed by filtering.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>reduce()</code></td><td>Adds up the ticket price for the current selection.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>map()</code></td><td>Converts flat indexes into labels such as <code>C4</code>.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>sort()</code></td><td>Orders selected seats by row, then by seat number.</td><td><code>store.js</code></td></tr>
+            <tr><td><code>slice()</code></td><td>Copies the best block of adjacent free seats for auto-pick.</td><td><code>store.js</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="flow-title">
+      <h2 id="flow-title">The booking flow, step by step</h2>
+      <div class="code-grid">
+        <figure class="code-figure">
+          <figcaption><span>1</span> Selecting a seat</figcaption>
+          <pre class="code-card"><code>toggle(index) {
+  if (this.isBooked(index)) return;
+
+  if (this.selected.includes(index)) {
+    this.selected = this.selected
+      .filter(item =&gt; item !== index);
+  } else if (
+    this.selected.length &lt; MAX_SEATS
+  ) {
+    this.selected.push(index);
+  }
+
+  this.sync(); <span class="code-comment">// repaint grid</span>
+}</code></pre>
+        </figure>
+        <figure class="code-figure">
+          <figcaption><span>2</span> Confirming a booking</figcaption>
+          <pre class="code-card"><code>const record = {
+  id: makeBookingId(),
+  name: cleanName(input.value),
+  seats: chosen.map(indexToCell)
+};
+
+<span class="code-comment">// reservations is append-only here</span>
+const next = latest.concat([record]);
+saveReservations(next);
+this.setReservations(next);</code></pre>
+        </figure>
+        <figure class="code-figure">
+          <figcaption><span>3</span> Cancelling a ticket</figcaption>
+          <pre class="code-card"><code>const remaining = records
+  .filter(record =&gt; record.id !== id);
+
+saveReservations(remaining);
+store.setReservations(remaining);
+<span class="code-comment">// sync() frees the seats again</span></code></pre>
+        </figure>
+        <figure class="code-figure">
+          <figcaption><span>4</span> Auto-pick</figcaption>
+          <pre class="code-card"><code>const runs = []; <span class="code-comment">// runs of free seats</span>
+<span class="code-comment">// …collect, score by centre of room…</span>
+const best = scored[0].run;
+const offset = Math.floor(
+  (best.length - size) / 2
+);
+return best.slice(offset, offset + size);</code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="console-title">
+      <h2 id="console-title">Try it yourself</h2>
+      <p class="prose">Open the booking page, then the browser console. The model is exposed for the presentation:</p>
+      <pre class="code-card code-wide"><code>seatWise.store.grid        <span class="code-comment">// the 6 × 8 array</span>
+seatWise.store.flat        <span class="code-comment">// 48-element view</span>
+seatWise.store.selected    <span class="code-comment">// array of seat indexes</span>
+seatWise.store.stats()     <span class="code-comment">// { total, available, booked, selected, totalPrice }</span>
+seatWise.store.bestBlock(2) <span class="code-comment">// indexes of the best pair</span></code></pre>
+      <p class="prose">Select seats on the map and call <code>seatWise.store.grid</code> again — the same array the inspector draws is the one printed in the console.</p>
+      <a class="secondary-button" href="booking.html">Open the booking page <span aria-hidden="true">↘</span></a>
+    </section>
+  </main>
+
+  <footer class="page-width site-footer">
+    <a class="footer-brand" href="index.html">SeatWise<span> Campus</span></a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="booking.html">Book seats</a>
+      <a href="tickets.html">My tickets</a>
+      <a href="arrays.html">How it works</a>
+    </nav>
+    <span>Class project · arrays in action</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
