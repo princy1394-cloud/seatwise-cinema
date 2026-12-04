@@ -587,7 +587,12 @@ export async function register({ name, email, password, studentId, programme }) 
   if (!passwordIsStrong(password)) return { ok: false, error: `Weak password. ${PASSWORD_RULE}` };
   if (findUserByEmail(cleanMail)) return { ok: false, error: 'An account with that email already exists.' };
 
-  const { salt, hash } = await hashPassword(password);
+  let salt, hash;
+  try {
+    ({ salt, hash } = await hashPassword(password));
+  } catch (error) {
+    return { ok: false, error: 'Could not secure your password in this browser.' };
+  }
   const users = rawUsers();
   users.push({
     id: makeRecordId('usr'),
@@ -618,7 +623,12 @@ export async function login(email, password) {
     return { ok: false, error: 'Enter your password.' };
   }
 
-  const { hash } = await hashPassword(password, user.salt);
+  let hash;
+  try {
+    ({ hash } = await hashPassword(password, user.salt));
+  } catch (error) {
+    return { ok: false, error: 'Could not verify your password in this browser.' };
+  }
   if (hash !== user.hash) return { ok: false, error: 'Email or password is incorrect.' };
 
   startSession(user.id);

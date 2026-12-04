@@ -62,12 +62,21 @@ if (loginForm) {
     button.disabled = true;
     button.textContent = 'Signing in…';
 
-    const result = await login($('login-email').value, $('login-password').value);
+    let result;
+    try {
+      result = await login($('login-email').value, $('login-password').value);
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = 'Sign in';
+      errorSlot.textContent = 'Something went wrong. Please try again.';
+      errorSlot.hidden = false;
+      return;
+    }
     button.disabled = false;
     button.textContent = 'Sign in';
 
-    if (!result.ok) {
-      errorSlot.textContent = result.error;
+    if (!result || !result.ok) {
+      errorSlot.textContent = (result && result.error) || 'Email or password is incorrect.';
       errorSlot.hidden = false;
       return;
     }
@@ -98,19 +107,28 @@ if (registerForm) {
     button.disabled = true;
     button.textContent = 'Creating account…';
 
-    const result = await register({
-      name: $('register-name').value,
-      email: $('register-email').value,
-      password,
-      studentId: $('register-student-id').value,
-      programme: $('register-programme').value
-    });
+    let result;
+    try {
+      result = await register({
+        name: $('register-name').value,
+        email: $('register-email').value,
+        password,
+        studentId: $('register-student-id').value,
+        programme: $('register-programme').value
+      });
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = 'Create account';
+      errorSlot.textContent = 'Something went wrong. Please try again.';
+      errorSlot.hidden = false;
+      return;
+    }
 
     button.disabled = false;
     button.textContent = 'Create account';
 
-    if (!result.ok) {
-      errorSlot.textContent = result.error;
+    if (!result || !result.ok) {
+      errorSlot.textContent = (result && result.error) || 'Could not create your account.';
       errorSlot.hidden = false;
       return;
     }
