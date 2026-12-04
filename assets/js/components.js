@@ -1,9 +1,10 @@
 /**
  * components.js — reusable DOM pieces shared by the pages.
  *
- * Posters are generated from each movie's `accent` and `motif`, so the
- * catalogue needs no image files and stays consistent in a project that must
- * run offline from a folder. All text still goes through textContent.
+ * Posters use the real artwork in assets/img when a movie record has a
+ * `poster` path. Films without one (admin-added titles) fall back to artwork
+ * generated from `accent` and `motif`, so the catalogue never shows a gap.
+ * All text still goes through textContent.
  */
 
 import {
@@ -111,6 +112,21 @@ function posterArt(movie) {
 
 export function createPoster(movie, { compact = false } = {}) {
   const poster = el('div', null, `poster${compact ? ' is-compact' : ''}`);
+
+  // Real artwork when the record has a local poster; generated art otherwise
+  // (admin-added films, or a poster that failed to download).
+  if (movie.poster) {
+    poster.classList.add('is-photo');
+    const image = document.createElement('img');
+    image.className = 'poster-img';
+    image.src = movie.poster;
+    image.alt = `${movie.title} poster`;
+    image.loading = compact ? 'lazy' : 'eager';
+    image.decoding = 'async';
+    poster.append(image);
+    return poster;
+  }
+
   poster.style.setProperty('--poster-a', movie.accent[0]);
   poster.style.setProperty('--poster-b', movie.accent[1]);
   poster.append(posterArt(movie));

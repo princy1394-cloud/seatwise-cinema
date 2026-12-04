@@ -128,7 +128,12 @@ function normalizeMovie(entry) {
     cast,
     synopsis: cleanText(entry.synopsis, 700),
     accent: accent.length === 2 ? accent : ['#9bb089', '#16211b'],
-    motif: typeof entry.motif === 'string' ? entry.motif : 'sun'
+    motif: typeof entry.motif === 'string' ? entry.motif : 'sun',
+    // Only local poster files are accepted; anything else falls back to art.
+    poster:
+      typeof entry.poster === 'string' && /^assets\/img\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(entry.poster)
+        ? entry.poster
+        : ''
   };
 }
 

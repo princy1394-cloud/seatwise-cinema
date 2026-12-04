@@ -2824,3 +2824,22 @@ dialog p {
   .admin-tabs { border-radius: 14px; }
   .admin-tab { padding: 8px 12px; font-size: 11px; }
 }
+/* ------------------------------------------------------- real posters -- */
+
+.poster.is-photo {
+  background: #0b1210;
+}
+.poster.is-photo::after {
+  display: none;
+}
+.poster-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.footer-credit { color: var(--muted); }

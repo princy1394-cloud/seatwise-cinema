@@ -57,10 +57,12 @@ iterations, per-record salt), not as plain text.
 | `assets/js/db.js` | The data layer: collections, availability, bookings, auth, reviews, votes, stats |
 | `assets/js/store.js` | `SeatStore` — the rows × cols seat model, selection and auto-pick |
 | `assets/js/ui.js` | Seat grid, summary, array strip, toast, badge |
-| `assets/js/components.js` | Generated posters, movie cards, ratings, pills, countdowns, screening rows |
+| `assets/js/components.js` | Posters (real artwork with generated fallback), movie cards, ratings, pills, countdowns, screening rows |
 | `assets/js/tickets.js` | Digital ticket card, download, confirmation dialog |
 | `assets/js/{home,movies,movie,booking,tickets-page,account,admin,arrays-page}.js` | One controller per page |
 | `assets/js/site.js` | Shared chrome: mobile nav, account chip, ticket badge |
+| `assets/img/` | Official poster artwork for the ten seeded films |
+| `tools/fetch-posters.py` | Re-downloads those posters into `assets/img/` |
 
 ---
 
@@ -68,6 +70,12 @@ iterations, per-record salt), not as plain text.
 
 **Catalogue**
 - 10 seeded movies as records, admins can add, edit, feature and delete.
+- Real poster artwork for every seeded film, served from `assets/img/` so it
+  works offline and inside the page's own CSP. Admin-added films use the
+  generated fallback artwork from their accent colours and motif.
+- Poster images are studio publicity artwork retrieved from each film's
+  Wikipedia page. `tools/fetch-posters.py` re-fetches them; credits are in the
+  site footer.
 - Search across title, director, cast and genres; genre filter; sort by
   popularity, rating, newest, title or runtime.
 - Seeded totals: 10 films, 11 genres, 14 screenings, 3 venues, 10 seats × 8 rooms.
@@ -318,6 +326,7 @@ Checked in a real browser against the running server:
 17. Check in, then verify again — "Already checked in — duplicate entry blocked." ✅
 18. Arrays page snapshot — 48 cells, 40 available, first free index 0 → A1. ✅
 19. Mobile at 430 px — no horizontal overflow on home, catalogue, booking, admin; menu opens and closes on Escape. ✅
+20. Real posters — all 10 catalogue images and 13 rail images load (`naturalWidth > 0`), no broken files, no layout shift or overflow. ✅
 
 Every module was also compiled individually with `bun build --target browser`.
 

@@ -128,7 +128,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'Paul Atreides unites with the Fremen to take revenge on the conspirators who destroyed his family, while trying to prevent a terrible future only he can foresee.',
     accent: ['#c8874a', '#241308'],
-    motif: 'sun'
+    motif: 'sun',
+    poster: 'assets/img/dune-2.jpeg'
   },
   {
     id: 'spiderverse',
@@ -148,7 +149,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'Miles Morales is catapulted across the multiverse, where he meets a team of Spider-People and must decide what it really means to be a hero.',
     accent: ['#c8553d', '#160f2b'],
-    motif: 'burst'
+    motif: 'burst',
+    poster: 'assets/img/spiderverse.jpg'
   },
   {
     id: 'interstellar',
@@ -168,7 +170,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'With Earth dying, a former pilot leads a mission through a wormhole to find a new home for humanity — and a way back to the daughter he left behind.',
     accent: ['#9db4cf', '#0a121c'],
-    motif: 'orbit'
+    motif: 'orbit',
+    poster: 'assets/img/interstellar.jpg'
   },
   {
     id: 'parasite',
@@ -188,7 +191,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A poor family schemes their way into the lives of a wealthy household, until a hidden secret turns the arrangement upside down.',
     accent: ['#9bb089', '#131c15'],
-    motif: 'grid'
+    motif: 'grid',
+    poster: 'assets/img/parasite.png'
   },
   {
     id: 'lion-king',
@@ -208,7 +212,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A young lion prince flees his kingdom after his father is killed, and must return to take back the throne from his uncle.',
     accent: ['#e2a84f', '#241605'],
-    motif: 'sun'
+    motif: 'sun',
+    poster: 'assets/img/lion-king.jpg'
   },
   {
     id: 'eeaao',
@@ -228,7 +233,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A laundromat owner is swept into a multiverse-hopping adventure where only she can save existence — and her family.',
     accent: ['#d3719a', '#1d1428'],
-    motif: 'rings'
+    motif: 'rings',
+    poster: 'assets/img/eeaao.jpg'
   },
   {
     id: 'black-panther',
@@ -248,7 +254,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'After his father dies, the new king of Wakanda must defend his nation and its secret from a challenger with a claim of his own.',
     accent: ['#a583cd', '#120e1f'],
-    motif: 'spire'
+    motif: 'spire',
+    poster: 'assets/img/black-panther.jpg'
   },
   {
     id: 'lalaland',
@@ -268,7 +275,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A jazz pianist and an aspiring actress fall in love in Los Angeles while chasing the careers that keep pulling them apart.',
     accent: ['#7f9dd0', '#111a2b'],
-    motif: 'wave'
+    motif: 'wave',
+    poster: 'assets/img/lalaland.png'
   },
   {
     id: 'get-out',
@@ -288,7 +296,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A weekend visit to his girlfriend’s family estate becomes a slow-burning nightmare for a young photographer who notices too much.',
     accent: ['#86a596', '#0e1814'],
-    motif: 'eye'
+    motif: 'eye',
+    poster: 'assets/img/get-out.png'
   },
   {
     id: 'budapest',
@@ -308,7 +317,8 @@ export const MOVIES = Object.freeze([
     synopsis:
       'A legendary concierge and his lobby boy chase a stolen painting across a pastel republic on the eve of war.',
     accent: ['#d9a3aa', '#241618'],
-    motif: 'arch'
+    motif: 'arch',
+    poster: 'assets/img/budapest.png'
   }
 ]);
 
